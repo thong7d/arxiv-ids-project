@@ -468,22 +468,35 @@ mẫu số. Nguồn: <a class="reference external" href="https://hcmus-cs-ta.git
     <span class="n">member_label</span><span class="p">,</span>
 <span class="p">)</span>
 
-<span class="n">default_path</span> <span class="o">=</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">"artifacts/m1-report/snapshot.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1-report-snapshot.json"</span><span class="p">)</span>
+<span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">project</span> <span class="o">/</span> <span class="s2">"book/m1_report_snapshot.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1_report_snapshot.json"</span><span class="p">),</span>
+    <span class="n">project</span> <span class="o">/</span> <span class="s2">"artifacts/m1-report/snapshot.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1-report-snapshot.json"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">default_path</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">candidates</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span> <span class="n">candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">snapshot_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"IDS_M1_REPORT_SNAPSHOT"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">default_path</span><span class="p">)))</span>
 <span class="n">snapshot</span> <span class="o">=</span> <span class="n">load_snapshot</span><span class="p">(</span><span class="n">snapshot_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">snapshot_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
 <span class="k">if</span> <span class="n">snapshot</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"**BẢN ĐANG CHUẨN BỊ:** chưa cung cấp snapshot có bằng chứng. "</span>
                      <span class="s2">"Không có số liệu minh họa được giả làm kết quả thực nghiệm."</span><span class="p">))</span>
 <span class="k">else</span><span class="p">:</span>
+    <span class="n">all_closed</span> <span class="o">=</span> <span class="nb">all</span><span class="p">(</span><span class="nb">bool</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"operational_closed"</span><span class="p">))</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="p">[</span><span class="s2">"owners"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">status_text</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="s2">"cả 3/3 dải (15.000 ID) đã chốt vận hành (`operational_closed=True`); "</span>
+        <span class="s2">"các ngoại lệ `verified_exception` và `references_unavailable` không cộng vào tải thành công và chờ xác nhận học thuật."</span>
+        <span class="k">if</span> <span class="n">all_closed</span>
+        <span class="k">else</span> <span class="s2">"báo cáo tiến độ, chưa xác nhận hoàn tất M1 toàn nhóm."</span>
+    <span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="sa">f</span><span class="s2">"**Snapshot:** </span><span class="si">{</span><span class="n">snapshot</span><span class="p">[</span><span class="s1">'generated_at'</span><span class="p">]</span><span class="si">}</span><span class="s2">  </span><span class="se">\n</span><span class="s2">"</span>
                      <span class="sa">f</span><span class="s2">"**Manifest SHA-256:** `</span><span class="si">{</span><span class="n">snapshot</span><span class="p">[</span><span class="s1">'discovery_manifest_sha256'</span><span class="p">]</span><span class="si">}</span><span class="s2">`  </span><span class="se">\n</span><span class="s2">"</span>
-                     <span class="s2">"**Trạng thái:** báo cáo tiến độ, chưa xác nhận hoàn tất M1 toàn nhóm."</span><span class="p">))</span>
+                     <span class="sa">f</span><span class="s2">"**Trạng thái:** </span><span class="si">{</span><span class="n">status_text</span><span class="si">}</span><span class="s2">"</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
 </details>
 <div class="cell_output docutils container">
-<p><strong>BẢN ĐANG CHUẨN BỊ:</strong> chưa cung cấp snapshot có bằng chứng. Không có số liệu minh họa được giả làm kết quả thực nghiệm.</p>
+<p><strong>Snapshot:</strong> 2026-11-30T13:50:36.965532+00:00<br />
+<strong>Manifest SHA-256:</strong> <code class="docutils literal notranslate"><span class="pre">721cab05206f0ca1ba0d17bd82da7bad6105aaf4e78d3ca585c618eb063f8cc6</span></code><br />
+<strong>Trạng thái:</strong> cả 3/3 dải (15.000 ID) đã chốt vận hành (<code class="docutils literal notranslate"><span class="pre">operational_closed=True</span></code>); các ngoại lệ <code class="docutils literal notranslate"><span class="pre">verified_exception</span></code> và <code class="docutils literal notranslate"><span class="pre">references_unavailable</span></code> không cộng vào tải thành công và chờ xác nhận học thuật.</p>
 </div>
 </div>
 </section>
@@ -579,6 +592,158 @@ Monitor và không thay số liệu thiếu bằng dữ liệu mẫu.</p>
 </div>
 </div>
 </details>
+<div class="cell_output docutils container">
+<div class="output text_html">
+<div id="ids13-m1-interactive" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Coverage & Kiểm định M1</strong>
+      <div style="font-size:12px;color:#57606a;">Di chuột (hover) vào từng phân đoạn để xem chi tiết · Snapshot: <code>2026-11-30T13:50:36.965532+00:00</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-member-filter">Thành viên:</label>
+      <select id="ids13-member-filter" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="ALL">Tất cả (15.000 ID)</option>
+      </select>
+      <label for="ids13-unit-mode">Đơn vị:</label>
+      <select id="ids13-unit-mode" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="count">Số lượng bài (ID)</option>
+        <option value="pct">Tỉ lệ (%)</option>
+      </select>
+    </div>
+  </div>
+  <div id="ids13-bars-container"></div>
+  <div id="ids13-tooltip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào thanh biểu đồ phía trên để xem số liệu chi tiết từng hạng mục.
+  </div>
+</div>
+<script>
+(function() {
+  const data = [{"id": "Phạm Minh Thông (Dải 1)", "label": "Phạm Minh Thông (Dải 1)", "expected": 5000, "full_success": 4959, "verified_exception": 37, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-17T01:23:12.825168+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}, {"id": "Nguyễn Tiến Thành (Dải 2)", "label": "Nguyễn Tiến Thành (Dải 2)", "expected": 5000, "full_success": 4962, "verified_exception": 35, "references_unavailable": 3, "pending": 0, "unassessed": 0, "audited_at": "2026-11-25T07:11:34.479003+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}, {"id": "Nguyễn Trịnh Quang (Dải 3)", "label": "Nguyễn Trịnh Quang (Dải 3)", "expected": 5000, "full_success": 4967, "verified_exception": 29, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-30T11:52:22.462683+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}];
+  const cats = [
+    {key: "full_success", name: "Đạt sau audit (full_success)", color: "#238b45"},
+    {key: "verified_exception", name: "Ngoại lệ rút bài (verified_exception)", color: "#fdae6b"},
+    {key: "references_unavailable", name: "Đủ nguồn arXiv · Thiếu S2 (references_unavailable)", color: "#756bb1"},
+    {key: "pending", name: "Đang chờ / Cần repair (pending)", color: "#de2d26"},
+    {key: "unassessed", name: "Chưa audit", color: "#d9d9d9"}
+  ];
+  const selMember = document.getElementById("ids13-member-filter");
+  const selUnit = document.getElementById("ids13-unit-mode");
+  const container = document.getElementById("ids13-bars-container");
+  const tooltip = document.getElementById("ids13-tooltip");
+  data.forEach(r => {
+    const opt = document.createElement("option");
+    opt.value = r.id;
+    opt.textContent = r.label;
+    selMember.appendChild(opt);
+  });
+  function render() {
+    const filter = selMember.value;
+    const mode = selUnit.value;
+    container.innerHTML = "";
+    const rows = filter === "ALL" ? data : data.filter(r => r.id === filter);
+    rows.forEach(r => {
+      const wrap = document.createElement("div");
+      wrap.style.marginBottom = "12px";
+      const srcCount = r.full_success + r.references_unavailable;
+      const srcPct = ((srcCount / r.expected) * 100).toFixed(2);
+      const header = document.createElement("div");
+      header.style.cssText = "display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;";
+      header.innerHTML = "<span><strong>" + r.label + "</strong> (" + (r.operational_closed ? "Đã chốt vận hành" : "Đang cập nhật") + ")</span>" +
+        "<span style='color:#57606a;'>Đủ nguồn arXiv: <strong>" + srcCount + "/" + r.expected + " (" + srcPct + "%)</strong> · Đạt toàn phần: <strong>" + r.full_success + "</strong></span>";
+      wrap.appendChild(header);
+      const bar = document.createElement("div");
+      bar.style.cssText = "display:flex;height:26px;border-radius:5px;overflow:hidden;background:#eaeef2;border:1px solid #d0d7de;";
+      cats.forEach(c => {
+        const val = r[c.key] || 0;
+        if (val <= 0) return;
+        const pct = (val / r.expected) * 100;
+        const seg = document.createElement("div");
+        seg.style.cssText = "width:" + pct + "%;background:" + c.color + ";cursor:pointer;transition:opacity 0.15s;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap;";
+        if (pct > 7) {
+          seg.textContent = mode === "pct" ? pct.toFixed(1) + "%" : val;
+        }
+        seg.addEventListener("mouseenter", () => {
+          seg.style.opacity = "0.85";
+          let extra = "";
+          if (r.mean_before_kb !== null && r.mean_after_kb !== null) {
+            extra += " · Size TB trước/sau lọc: " + r.mean_before_kb + " KB → " + r.mean_after_kb + " KB";
+          }
+          if (r.mean_refs !== null) {
+            extra += " · Refs S2 TB: " + r.mean_refs;
+          }
+          tooltip.innerHTML = "<strong>" + r.label + "</strong> — <span style='color:" + c.color + ";font-weight:600;'>" + c.name + "</span>: <strong>" +
+            val + " / " + r.expected + " ID (" + pct.toFixed(2) + "%)</strong> · Audit lúc: <code>" + r.audited_at + "</code>" + extra;
+        });
+        seg.addEventListener("mouseleave", () => { seg.style.opacity = "1"; });
+        bar.appendChild(seg);
+      });
+      wrap.appendChild(bar);
+      container.appendChild(wrap);
+    });
+  }
+  selMember.addEventListener("change", render);
+  selUnit.addEventListener("change", render);
+  render();
+})();
+</script>
+</div><div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Được giao</th>
+      <th>Đạt sau audit</th>
+      <th>Ngoại lệ source</th>
+      <th>Thiếu S2</th>
+      <th>Cần xem xét</th>
+      <th>Chưa audit</th>
+      <th>Tỉ lệ tải đạt (%)</th>
+    </tr>
+    <tr>
+      <th>Thành viên</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Phạm Minh Thông (Dải 1)</th>
+      <td>5000</td>
+      <td>4959</td>
+      <td>37</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td>99.18</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Tiến Thành (Dải 2)</th>
+      <td>5000</td>
+      <td>4962</td>
+      <td>35</td>
+      <td>3</td>
+      <td>0</td>
+      <td>0</td>
+      <td>99.24</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Trịnh Quang (Dải 3)</th>
+      <td>5000</td>
+      <td>4967</td>
+      <td>29</td>
+      <td>4</td>
+      <td>0</td>
+      <td>0</td>
+      <td>99.34</td>
+    </tr>
+  </tbody>
+</table></div><img alt="_images/21ebd5c396920c12901ac12c6aaf178b5bf363d7b55845524120fd6bc1e03ff1.png" src="_images/21ebd5c396920c12901ac12c6aaf178b5bf363d7b55845524120fd6bc1e03ff1.png" />
+</div>
 </div>
 <p>Mẫu số tỉ lệ tải đạt là toàn bộ ID được giao. Dải chưa audit chỉ có tiến độ crawler,
 không phải kết quả kiểm định của hợp đồng dữ liệu hiện tại.</p>
@@ -614,6 +779,63 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
 </div>
 </div>
 </details>
+<div class="cell_output docutils container">
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Marker đã đọc</th>
+      <th>Bài cùng cohort size</th>
+      <th>Byte TB trước lọc</th>
+      <th>Byte TB TeX/Bib sau lọc</th>
+      <th>Bài có số refs</th>
+      <th>Refs TB (toàn bộ S2)</th>
+      <th>Refs arXiv TB</th>
+    </tr>
+    <tr>
+      <th>Thành viên</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Phạm Minh Thông (Dải 1)</th>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Tiến Thành (Dải 2)</th>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Trịnh Quang (Dải 3)</th>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+      <td>N/A</td>
+    </tr>
+  </tbody>
+</table></div></div>
 </div>
 <p>Đây là số đo đã ghi bởi crawler, không phải một lần kiểm định byte mới. Tổng byte
 TeX/Bib không được gọi là tổng storage output; dung lượng JSON, log, checkpoint và
@@ -651,6 +873,58 @@ song rồi gọi đó là wall-clock toàn hệ thống.</p>
 </div>
 </div>
 </details>
+<div class="cell_output docutils container">
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>Phiên kết thúc</th>
+      <th>Worker giây</th>
+      <th>ID có log</th>
+      <th>RAM TB worker (byte)</th>
+      <th>Peak một worker (byte)</th>
+      <th>End-to-end hệ thống</th>
+    </tr>
+    <tr>
+      <th>Thành viên</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Phạm Minh Thông (Dải 1)</th>
+      <td>82</td>
+      <td>107066.82513</td>
+      <td>N/A</td>
+      <td>588164091.354049</td>
+      <td>737652736</td>
+      <td>N/A</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Tiến Thành (Dải 2)</th>
+      <td>72</td>
+      <td>43163.759618</td>
+      <td>N/A</td>
+      <td>599118260.852989</td>
+      <td>724754432</td>
+      <td>N/A</td>
+    </tr>
+    <tr>
+      <th>Nguyễn Trịnh Quang (Dải 3)</th>
+      <td>95</td>
+      <td>56844.503865</td>
+      <td>N/A</td>
+      <td>583669197.027279</td>
+      <td>739586048</td>
+      <td>N/A</td>
+    </tr>
+  </tbody>
+</table></div></div>
 </div>
 <p>RAM trung bình = tổng byte-seconds / tổng thời gian lấy mẫu; không trung bình không
 trọng số giữa phiên. Peak một worker không chứng minh peak tổng RAM khi nhiều
