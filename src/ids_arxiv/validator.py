@@ -8,12 +8,25 @@ from typing import Any, Dict, List, Optional
 
 import pyarrow.parquet as pq
 
-from .discovery import load_members
+from .discovery import load_members, to_arxiv_id
 from .schemas.hierarchy import HierarchyData
 from .schemas.metadata import PaperMetadata, ReferenceItem
-from .schemas.parquet import TABLE_SCHEMAS
+from .schemas.parquet import TABLE_SCHEMAS, BibtexEntryRow
 
 FORBIDDEN_IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".pdf", ".eps", ".bmp", ".tiff", ".svg"}
+ALLOWED_ELEMENT_KINDS = {
+    "document",
+    "chapter",
+    "section",
+    "subsection",
+    "subsubsection",
+    "paragraph",
+    "list",
+    "item",
+    "sentence",
+    "formula",
+    "figure",
+}
 
 
 class ValidationError(Exception):
@@ -96,29 +109,82 @@ def validate_processed_paper(paper_dir: Path) -> Dict[str, Any]:
                 h_data = json.load(f)
             parsed_hier = HierarchyData.model_validate(h_data)
 
-            # Cycle and single root check
+            if parsed_hier.element_kinds is not None:
+                for eid in parsed_hier.elements:
+                    ek = parsed_hier.element_kinds.get(eid)
+                    if ek not in ALLOWED_ELEMENT_KINDS:
+                        results["errors"].append(
+                            f"Invalid or missing element_kind for '{eid}': {ek!r}"
+                        )
+
+            # Cycle, element membership, and single-root check per non-empty version
             for version_str, parent_map in parsed_hier.hierarchy.items():
+                if not parent_map:
+                    continue
                 roots = set()
+                has_cycle = False
                 for child, parent in parent_map.items():
-                    if child == parent or parent == "":
-                        roots.add(child)
-                    # cycle check
+                    if not child or not parent or child == parent:
+                        results["errors"].append(
+                            f"Self-loop or empty parent in v{version_str}: {child!r} -> {parent!r}"
+                        )
+                        continue
+                    if child not in parsed_hier.elements:
+                        results["errors"].append(
+                            f"Child '{child}' in v{version_str} missing from elements"
+                        )
+                    if parent not in parsed_hier.elements:
+                        results["errors"].append(
+                            f"Parent '{parent}' in v{version_str} missing from elements"
+                        )
                     curr = child
-                    path = []
+                    visited = set()
                     while curr in parent_map and curr != parent_map[curr]:
-                        if curr in path:
-                            results["errors"].append(f"Cycle detected in v{version_str} hierarchy: {curr}")
+                        if curr in visited:
+                            results["errors"].append(
+                                f"Cycle detected in v{version_str} hierarchy: {curr}"
+                            )
+                            has_cycle = True
                             break
-                        path.append(curr)
+                        visited.add(curr)
                         curr = parent_map[curr]
+                    if not has_cycle and curr not in parent_map:
+                        roots.add(curr)
+
+                if not has_cycle and len(roots) != 1:
+                    results["errors"].append(
+                        f"Version v{version_str} must have exactly 1 root, found {len(roots)}: {sorted(roots)[:3]}"
+                    )
+                elif not has_cycle and len(roots) == 1 and parsed_hier.element_kinds is not None:
+                    root_id = next(iter(roots))
+                    if parsed_hier.element_kinds.get(root_id) != "document":
+                        results["errors"].append(
+                            f"Root '{root_id}' in v{version_str} must have kind 'document'"
+                        )
 
         except Exception as e:
             results["errors"].append(f"hierarchy.json invalid: {str(e)}")
 
-    # 2. Check refs.bib
+    # 2. Check refs.bib and optional bibtex_entries.json sidecar
     bib_file = paper_dir / "refs.bib"
     if not bib_file.exists():
         results["errors"].append("Missing refs.bib")
+
+    bib_sidecar = paper_dir / "bibtex_entries.json"
+    if bib_sidecar.is_file():
+        try:
+            entries_data = json.loads(bib_sidecar.read_text(encoding="utf-8"))
+            if not isinstance(entries_data, list):
+                results["errors"].append("bibtex_entries.json must be a JSON list")
+            else:
+                aid = to_arxiv_id(paper_dir.name)
+                for idx, entry in enumerate(entries_data):
+                    if not isinstance(entry, dict):
+                        results["errors"].append(f"bibtex_entries.json[{idx}] must be an object")
+                        continue
+                    BibtexEntryRow.model_validate({"arxiv_id": aid, **entry})
+        except Exception as e:
+            results["errors"].append(f"bibtex_entries.json invalid: {str(e)}")
 
     if results["errors"]:
         results["valid"] = False
