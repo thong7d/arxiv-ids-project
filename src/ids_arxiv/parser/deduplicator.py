@@ -356,11 +356,9 @@ def deduplicate_hierarchy_trees(
     counts_by_kind: Dict[str, int] = {}
     max_tree_depth = 0
 
-    # Track citation contexts across versions (using latest parsed version for normalized position)
-    cite_freq: Dict[str, int] = {}
-    cite_first_depth: Dict[str, int] = {}
-    cite_sections: Dict[str, List[str]] = {}
-    cite_min_pos: Dict[str, float] = {}
+    # Track citation contexts per version so `frequency` reflects single-document occurrences
+    # (from the latest parsed version where the key appears, rather than multiplying by num_versions).
+    per_ver_contexts: Dict[str, Dict[str, Dict[str, Any]]] = {}
     unresolved_cite_keys: Set[str] = set()
 
     sorted_versions = sorted(version_roots.keys(), key=_ver_int)
@@ -374,6 +372,8 @@ def deduplicate_hierarchy_trees(
         _compute_base_hash(root)
         occ_counter: Dict[Tuple[str, str], int] = {}
         edges: Dict[str, str] = {}
+        ver_ctx: Dict[str, Dict[str, Any]] = {}
+        per_ver_contexts[ver_str] = ver_ctx
 
         # Count total leaf nodes in this version for normalized document position in [0, 1]
         leaf_nodes: List[DraftNode] = []
@@ -426,16 +426,22 @@ def deduplicate_hierarchy_trees(
             for ckey in curr.cited_keys:
                 if known_bib_keys and ckey not in known_bib_keys:
                     unresolved_cite_keys.add(ckey)
-                cite_freq[ckey] = cite_freq.get(ckey, 0) + 1
-                if ckey not in cite_first_depth or depth < cite_first_depth[ckey]:
-                    cite_first_depth[ckey] = depth
-                if sec_title:
-                    sec_list = cite_sections.setdefault(ckey, [])
-                    if sec_title not in sec_list:
-                        sec_list.append(sec_title)
-                if is_leaf:
-                    if ckey not in cite_min_pos or norm_pos < cite_min_pos[ckey]:
-                        cite_min_pos[ckey] = round(norm_pos, 6)
+                info = ver_ctx.setdefault(
+                    ckey,
+                    {
+                        "frequency": 0,
+                        "first_depth": depth,
+                        "section_titles": [],
+                        "min_normalized_position": round(norm_pos, 6) if is_leaf else 0.0,
+                    },
+                )
+                info["frequency"] += 1
+                if depth < info["first_depth"]:
+                    info["first_depth"] = depth
+                if sec_title and sec_title not in info["section_titles"]:
+                    info["section_titles"].append(sec_title)
+                if is_leaf and norm_pos < info["min_normalized_position"]:
+                    info["min_normalized_position"] = round(norm_pos, 6)
 
             for ch in curr.children:
                 _assign(ch, eid, depth + 1, sec_title)
@@ -447,15 +453,14 @@ def deduplicate_hierarchy_trees(
     for ver_str in sorted(version_states.keys(), key=_ver_int):
         hierarchy.setdefault(ver_str, {})
 
-    citation_contexts = {
-        ckey: {
-            "frequency": cite_freq[ckey],
-            "first_depth": cite_first_depth.get(ckey, 1),
-            "section_titles": cite_sections.get(ckey, []),
-            "min_normalized_position": cite_min_pos.get(ckey, 0.0),
-        }
-        for ckey in sorted(cite_freq.keys())
-    }
+    # Merge citation contexts preferring the latest parsed version (fallback to earlier versions
+    # only if a key was removed in later revisions).
+    citation_contexts: Dict[str, Dict[str, Any]] = {}
+    for ver_str in reversed(sorted_versions):
+        for ckey, info in per_ver_contexts.get(ver_str, {}).items():
+            if ckey not in citation_contexts:
+                citation_contexts[ckey] = info
+    citation_contexts = dict(sorted(citation_contexts.items()))
 
     hierarchy_payload = {
         "elements": elements,

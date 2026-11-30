@@ -6,12 +6,14 @@ import concurrent.futures
 import hashlib
 import json
 import os
+import queue
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from ..benchmark import BenchmarkSession
 from ..discovery import load_members, to_arxiv_id, to_dir_id
+from ..isolation import IsolatedService, TaskTimeout
 from ..storage import atomic_json, utc_now
 from ..validator import validate_processed_paper
 from .bib_extractor import (
@@ -311,6 +313,8 @@ def parse_publication(
             )
             version_roots[vstr] = root_node
             version_states[vstr] = "parsed"
+            if vstr in version_diagnostics:
+                version_diagnostics[vstr]["empty_tex_body"] = len(root_node.children) == 0
             rewritten_cite_total += rew_cnt
             unhandled_ratios.append(unhandled_ratio)
 
@@ -394,11 +398,6 @@ def parse_publication(
         )
 
 
-def _worker_parse_task(args: Tuple[str, str, bool]) -> Dict[str, Any]:
-    raw_str, out_str, resume = args
-    return parse_publication(Path(raw_str), Path(out_str), resume=resume)
-
-
 def _select_target_papers(
     input_dir: Path,
     manifest_path: Optional[Path] = None,
@@ -476,7 +475,7 @@ def run_parsing_pipeline(
         )
 
         if workers <= 1 or len(target_dir_ids) <= 2:
-            for dir_id in target_dir_ids:
+            for idx, dir_id in enumerate(target_dir_ids, start=1):
                 res = parse_publication(input_dir / dir_id, output_dir / dir_id, resume=resume)
                 results.append(res)
                 bench.event(
@@ -488,54 +487,90 @@ def run_parsing_pipeline(
                         "elapsed_seconds": res.get("elapsed_seconds", 0.0),
                     }
                 )
-        else:
-            # Bounded multiprocessing queue with per-paper timeout isolation
-            executor = concurrent.futures.ProcessPoolExecutor(max_workers=workers)
-            try:
-                future_map = {
-                    executor.submit(
-                        _worker_parse_task,
-                        (str(input_dir / did), str(output_dir / did), resume),
-                    ): did
-                    for did in target_dir_ids
-                }
-                for did in target_dir_ids:
-                    # Preserve deterministic ordering while enforcing timeout
-                    fut = next(f for f, d in future_map.items() if d == did)
-                    try:
-                        res = fut.result(timeout=paper_timeout)
-                    except concurrent.futures.TimeoutError:
-                        res = _write_fallback_failure_outputs(
-                            dir_id=did,
-                            out_paper_dir=output_dir / did,
-                            version_states={"1": "parse_failed"},
-                            input_fp="timeout",
-                            started_mono=time.monotonic() - paper_timeout,
-                            error_code="TimeoutError",
-                            error_detail=f"Exceeded {paper_timeout}s per-paper parse budget",
-                        )
-                    except Exception as exc:
-                        res = _write_fallback_failure_outputs(
-                            dir_id=did,
-                            out_paper_dir=output_dir / did,
-                            version_states={"1": "parse_failed"},
-                            input_fp="worker_error",
-                            started_mono=time.monotonic(),
-                            error_code=type(exc).__name__,
-                            error_detail=str(exc),
-                        )
-                    results.append(res)
-                    bench.event(
-                        {
-                            "kind": "parse_paper",
-                            "arxiv_id": res["arxiv_id"],
-                            "success": res["success"],
-                            "cache_hit": res.get("cache_hit", False),
-                            "elapsed_seconds": res.get("elapsed_seconds", 0.0),
-                        }
+                if idx % 100 == 0 or idx == len(target_dir_ids):
+                    elap = time.monotonic() - started
+                    print(
+                        f"[M2] {idx}/{len(target_dir_ids)} ({100.0 * idx / len(target_dir_ids):.1f}%) "
+                        f"| elapsed={elap:.1f}s | rate={elap / idx:.3f}s/paper",
+                        flush=True,
                     )
+        else:
+            # Persistent isolated subprocess workers with TRUE per-paper wall-clock timeout:
+            # if any paper hangs in regex/AST, IsolatedService kills & respawns only that child!
+            env = dict(os.environ)
+            src_root = str(Path(__file__).resolve().parents[2])
+            env["PYTHONPATH"] = src_root + os.pathsep + env.get("PYTHONPATH", "")
+
+            service_pool: "queue.Queue[IsolatedService]" = queue.Queue()
+            all_services: List[IsolatedService] = []
+            for _ in range(workers):
+                svc = IsolatedService(
+                    "ids_arxiv.parser.worker",
+                    timeout=paper_timeout,
+                    environment=env,
+                )
+                all_services.append(svc)
+                service_pool.put(svc)
+
+            def _run_isolated(did: str) -> Dict[str, Any]:
+                svc = service_pool.get()
+                t0 = time.monotonic()
+                try:
+                    return svc.call(
+                        {
+                            "action": "parse",
+                            "raw_dir": str(input_dir / did),
+                            "out_dir": str(output_dir / did),
+                            "resume": resume,
+                        },
+                        timeout=paper_timeout,
+                    )
+                except TaskTimeout:
+                    return _write_fallback_failure_outputs(
+                        dir_id=did,
+                        out_paper_dir=output_dir / did,
+                        version_states={"1": "parse_failed"},
+                        input_fp="timeout",
+                        started_mono=t0,
+                        error_code="TimeoutError",
+                        error_detail=f"Exceeded {paper_timeout}s per-paper parse budget (worker killed & respawned)",
+                    )
+                except Exception as exc:
+                    return _write_fallback_failure_outputs(
+                        dir_id=did,
+                        out_paper_dir=output_dir / did,
+                        version_states={"1": "parse_failed"},
+                        input_fp="worker_error",
+                        started_mono=t0,
+                        error_code=type(exc).__name__,
+                        error_detail=str(exc),
+                    )
+                finally:
+                    service_pool.put(svc)
+
+            try:
+                with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+                    for idx, res in enumerate(pool.map(_run_isolated, target_dir_ids), start=1):
+                        results.append(res)
+                        bench.event(
+                            {
+                                "kind": "parse_paper",
+                                "arxiv_id": res["arxiv_id"],
+                                "success": res["success"],
+                                "cache_hit": res.get("cache_hit", False),
+                                "elapsed_seconds": res.get("elapsed_seconds", 0.0),
+                            }
+                        )
+                        if idx % 100 == 0 or idx == len(target_dir_ids):
+                            elap = time.monotonic() - started
+                            print(
+                                f"[M2] {idx}/{len(target_dir_ids)} ({100.0 * idx / len(target_dir_ids):.1f}%) "
+                                f"| elapsed={elap:.1f}s | rate={elap / idx:.3f}s/paper",
+                                flush=True,
+                            )
             finally:
-                executor.shutdown(wait=False, cancel_futures=True)
+                for svc in all_services:
+                    svc.close()
 
     wall_seconds = time.monotonic() - started
     tex_papers = [r for r in results if r.get("has_tex_versions")]

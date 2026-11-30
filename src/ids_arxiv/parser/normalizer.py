@@ -240,12 +240,18 @@ def normalize_inline_math(text: str) -> str:
     pieces.append(s[cursor:])
     s = "".join(pieces)
 
-    # Trim outer spaces inside single $ ... $ while preserving math content
+    # Trim outer spaces inside single $ ... $ while preserving math content.
+    # Inline math in TeX cannot cross paragraph breaks (\n\n), preventing a stray '$'
+    # or array column spec >{$}c<{$} from swallowing multiple paragraphs.
     def _trim_dollar(m: re.Match[str]) -> str:
         body = " ".join(m.group(1).split())
         return f"${body}$" if body else ""
 
-    s = re.sub(r"(?<!\$)\$(?!\$)\s*([^$]+?)\s*(?<!\$)\$(?!\$)", _trim_dollar, s)
+    s = re.sub(
+        r"(?<!\$)\$(?!\$)[ \t]*((?:(?!\n\s*\n)[^$]){1,2000}?)[ \t]*(?<!\$)\$(?!\$)",
+        _trim_dollar,
+        s,
+    )
     return s.replace(ESC_DOLLAR_TOKEN, r"\$")
 
 
@@ -374,7 +380,24 @@ def clean_heading_title(raw_title: str) -> str:
         math_bank.append(m.group(0))
         return f"__HMATH_{idx}__"
 
-    s = re.sub(r"\$\$.*?\$\$|(?<!\\)\$.*?(?<!\\)\$", _mask_math, s, flags=re.DOTALL)
+    # Mask inline math safely (bounded within single paragraph, protecting \$)
+    chars: List[str] = []
+    idx_c = 0
+    while idx_c < len(s):
+        if s[idx_c] == "$" and is_escaped(s, idx_c):
+            chars.pop()
+            chars.append(ESC_DOLLAR_TOKEN)
+            idx_c += 1
+        else:
+            chars.append(s[idx_c])
+            idx_c += 1
+    s_prot = "".join(chars)
+    s_prot = re.sub(
+        r"(?<!\$)\$(?!\$)(?:(?!\n\s*\n)[^$]){1,1000}?(?<!\$)\$(?!\$)",
+        _mask_math,
+        s_prot,
+    )
+    s = s_prot.replace(ESC_DOLLAR_TOKEN, r"\$")
     s = clean_prose_latex(s)
     # Remove remaining unescaped braces around words
     s = s.replace("{", "").replace("}", "")

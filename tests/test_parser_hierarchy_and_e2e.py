@@ -109,7 +109,8 @@ def test_dual_stack_list_isolation_math_traps_repeated_sentences_and_empty_versi
     }
     assert status["rewritten_cite_count"] >= 1  # ref_b in v2 rewritten to canonical ref_a!
     assert "ref_a" in status["citation_contexts"]
-    assert status["citation_contexts"]["ref_a"]["frequency"] >= 1
+    # Frequency reflects single-version occurrences (1), NOT multiplied by 2 versions!
+    assert status["citation_contexts"]["ref_a"]["frequency"] == 1
 
     val = validate_processed_paper(out_paper)
     assert val["valid"], f"Validation errors: {val['errors']}"
@@ -257,3 +258,37 @@ def test_synthetic_fixture_cli_exporter_and_m2_report_end_to_end(tmp_path: Path)
     import matplotlib.pyplot as plt
 
     plt.close(fig)
+
+
+def test_multiprocess_isolated_workers_and_stray_dollar_protection(tmp_path: Path):
+    raw_root = tmp_path / "raw"
+    for idx in range(4):
+        pdir = raw_root / f"2509-0105{idx}"
+        (pdir / "v1").mkdir(parents=True)
+        # Include an unclosed stray '$' in paragraph 1 and another stray '$' in paragraph 3
+        # to verify intervening paragraph 2 is NEVER swallowed!
+        (pdir / "v1" / "main.tex").write_text(
+            "\\documentclass{article}\n\\begin{document}\n"
+            "\\section{Intro}\n"
+            "Paragraph one has a stray dollar sign $ right here.\n\n"
+            "Middle paragraph must stay completely intact and visible.\n\n"
+            "Paragraph three has another stray $ sign.\n"
+            "\\end{document}\n",
+            encoding="utf-8",
+        )
+
+    proc_root = tmp_path / "processed"
+    summary = run_parsing_pipeline(
+        input_dir=raw_root,
+        output_dir=proc_root,
+        student_id="23120358",
+        resume=False,
+        workers=2,
+        paper_timeout=30.0,
+    )
+    assert summary["processed_publications"] == 4
+    assert summary["success_publications"] == 4
+
+    hdata = json.loads((proc_root / "2509-01050" / "hierarchy.json").read_text(encoding="utf-8"))
+    assert any("Middle paragraph must stay completely intact" in v for v in hdata["elements"].values())
+

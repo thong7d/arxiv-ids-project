@@ -131,7 +131,11 @@ def _mask_protected_spans(text: str) -> Tuple[str, List[str]]:
             chars.append(text[i])
             i += 1
     s = "".join(chars)
-    s = re.sub(r"(?<!\$)\$(?!\$)[^$]+?(?<!\$)\$(?!\$)", lambda m: _store(m.group(0)), s)
+    s = re.sub(
+        r"(?<!\$)\$(?!\$)(?:(?!\n\s*\n)[^$]){1,2000}?(?<!\$)\$(?!\$)",
+        lambda m: _store(m.group(0)),
+        s,
+    )
     s = s.replace(ESC_DOLLAR_TOKEN, r"\$")
 
     # 2. Mask \cite... commands (with optional [...] and {...})

@@ -18,11 +18,24 @@ from ids_arxiv.validator import validate_processed_paper
 
 
 def stage_raw_to_ssd(drive_raw: Path, local_raw: Path) -> int:
-    """Sync raw `.tex`/`.bib`/JSON files from mounted Drive to Colab local SSD."""
+    """Sync raw `.tex`/`.bib`/`metadata.json`/`crawl_status.json` from Drive to Colab SSD.
+
+    Excludes heavy S2 `references_all.json` & `references.json` which M2 does not use,
+    cutting Google Drive FUSE metadata/read overhead by more than half.
+    """
     local_raw.mkdir(parents=True, exist_ok=True)
     if shutil.which("rsync"):
         subprocess.run(
-            ["rsync", "-rt", "--inplace", f"{drive_raw}/", f"{local_raw}/"],
+            [
+                "rsync",
+                "-rt",
+                "--inplace",
+                "--exclude=references_all.json",
+                "--exclude=references.json",
+                "--exclude=*.tmp",
+                f"{drive_raw}/",
+                f"{local_raw}/",
+            ],
             check=True,
         )
     else:
@@ -33,9 +46,11 @@ def stage_raw_to_ssd(drive_raw: Path, local_raw: Path) -> int:
 def sync_processed_to_drive(
     local_processed: Path,
     drive_processed: Path,
+    local_bench: Path | None = None,
+    drive_bench: Path | None = None,
     archive_path: Path | None = None,
 ) -> None:
-    """Sync validated M2 outputs from local SSD back to Google Drive without temp-file collisions."""
+    """Sync validated M2 outputs and benchmark logs from local SSD back to Google Drive."""
     drive_processed.mkdir(parents=True, exist_ok=True)
     if shutil.which("rsync"):
         subprocess.run(
@@ -50,8 +65,22 @@ def sync_processed_to_drive(
             ],
             check=True,
         )
+        if local_bench is not None and local_bench.is_dir() and drive_bench is not None:
+            drive_bench.mkdir(parents=True, exist_ok=True)
+            subprocess.run(
+                [
+                    "rsync",
+                    "-rt",
+                    "--inplace",
+                    f"{local_bench}/",
+                    f"{drive_bench}/",
+                ],
+                check=True,
+            )
     else:
         shutil.copytree(local_processed, drive_processed, dirs_exist_ok=True)
+        if local_bench is not None and local_bench.is_dir() and drive_bench is not None:
+            shutil.copytree(local_bench, drive_bench, dirs_exist_ok=True)
 
     if archive_path is not None:
         archive_path.parent.mkdir(parents=True, exist_ok=True)
@@ -110,6 +139,7 @@ def main() -> int:
     manifest_path = args.drive_root / "m1-final-v3" / "manifests" / "papers.parquet"
     drive_raw = args.drive_root / "m1-team-v4" / owner / "main" / "full" / owner / "raw"
     drive_processed = args.drive_root / "m1-team-v4" / owner / "main" / "processed" / owner
+    drive_bench = args.drive_root / "m1-team-v4" / owner / "main" / "benchmark_m2" / owner
     drive_archive = args.drive_root / "m1-team-v4" / owner / "main" / f"m2-processed-{owner}.tar.gz"
 
     if not drive_raw.is_dir():
@@ -157,6 +187,8 @@ def main() -> int:
     sync_processed_to_drive(
         local_processed=local_processed,
         drive_processed=drive_processed,
+        local_bench=local_bench,
+        drive_bench=drive_bench,
         archive_path=drive_archive if args.limit is None else None,
     )
     print(f"[DONE] Milestone 2 completed cleanly for {owner}!", flush=True)

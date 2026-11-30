@@ -147,7 +147,15 @@ def validate(
             raise typer.Exit(code=1)
 
     elif stage == "processed":
-        paper_dirs = [d for d in path.iterdir() if d.is_dir()] if path.exists() else []
+        paper_dirs = (
+            [
+                d
+                for d in path.iterdir()
+                if d.is_dir() and not d.name.startswith(".") and d.name != "benchmark_m2"
+            ]
+            if path.exists()
+            else []
+        )
         if not paper_dirs:
             console.print("[yellow]No paper directories found in path.[/yellow]")
             return
