@@ -42,16 +42,27 @@ from ids_arxiv.m1_report import (
     member_label,
 )
 
-default_path = project / "artifacts/m1-report/snapshot.json" if project else Path("m1-report-snapshot.json")
+candidates = [
+    project / "book/m1_report_snapshot.json" if project else Path("m1_report_snapshot.json"),
+    project / "artifacts/m1-report/snapshot.json" if project else Path("m1-report-snapshot.json"),
+]
+default_path = next((p for p in candidates if p.is_file()), candidates[0])
 snapshot_path = Path(os.environ.get("IDS_M1_REPORT_SNAPSHOT", str(default_path)))
 snapshot = load_snapshot(snapshot_path) if snapshot_path.is_file() else None
 if snapshot is None:
     display(Markdown("**BẢN ĐANG CHUẨN BỊ:** chưa cung cấp snapshot có bằng chứng. "
                      "Không có số liệu minh họa được giả làm kết quả thực nghiệm."))
 else:
+    all_closed = all(bool(item.get("operational_closed")) for item in snapshot["owners"].values())
+    status_text = (
+        "cả 3/3 dải (15.000 ID) đã chốt vận hành (`operational_closed=True`); "
+        "các ngoại lệ `verified_exception` và `references_unavailable` không cộng vào tải thành công và chờ xác nhận học thuật."
+        if all_closed
+        else "báo cáo tiến độ, chưa xác nhận hoàn tất M1 toàn nhóm."
+    )
     display(Markdown(f"**Snapshot:** {snapshot['generated_at']}  \n"
                      f"**Manifest SHA-256:** `{snapshot['discovery_manifest_sha256']}`  \n"
-                     "**Trạng thái:** báo cáo tiến độ, chưa xác nhận hoàn tất M1 toàn nhóm."))
+                     f"**Trạng thái:** {status_text}"))
 ```
 
 ## 1.2. Thiết kế và luồng thực hiện

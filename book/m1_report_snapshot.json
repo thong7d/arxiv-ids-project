@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-30T13:50:36.965532+00:00",
+  "discovery_manifest_sha256": "721cab05206f0ca1ba0d17bd82da7bad6105aaf4e78d3ca585c618eb063f8cc6",
+  "expected_count": 15000,
+  "owners": {
+    "23120364": {
+      "audit_available": true,
+      "expected_count": 5000,
+      "counts": {
+        "full_success": 4959,
+        "verified_exception": 37,
+        "references_unavailable": 4,
+        "pending": 0
+      },
+      "unassessed_count": 0,
+      "success_rate": 0.9918,
+      "operational_closed": true,
+      "academic_exception_approval_pending": true,
+      "audited_at": "2026-11-17T01:23:12.825168+00:00",
+      "audit_sha256": "72195e943185a92a5ef9aed4bd4c0a54ae04c150ad6e1f0504dfd2ac16d639b6",
+      "source_sha256": "1a64d7d4c1e118ef7f8c392fb3cd7e0a85b2416270010c045a91ceccccc3d9ee",
+      "note": "Derived from the saved full audit; raw files are not re-audited by this report.",
+      "student_id": "23120364",
+      "benchmark": {
+        "session_count": 86,
+        "completed_sessions": 82,
+        "measured_worker_seconds": 107066.82512950899,
+        "completed_session_wall_union_seconds": 107064.00371003151,
+        "end_to_end_seconds": null,
+        "average_process_tree_rss_bytes": 588164091.3540486,
+        "peak_single_worker_rss_bytes": 737652736,
+        "paper_attempts": 0,
+        "mean_attempt_seconds": null,
+        "coverage_count": null,
+        "coverage_complete": false,
+        "all_sessions_colab": true,
+        "source_releases": [
+          "179d7935569cb4e6832ee0b2dd6f496b1ea757d4542f309c77aa5407cabb5c0f",
+          "888c08fbd8ea15536ef8e252a3eadb7576f41b12545beb2ae542816006d9a797",
+          "8cb875545a73abe6add6378f21dfcd8976acce58f6bd3ea5ada36c487c0b2a63",
+          "ab50c956abf90c5c83b5dd75065cfb1c767f707b6f5fd95d18236639ee240889"
+        ],
+        "final_benchmark_verified": false,
+        "note": "Worker sum/interval union are not whole-system end-to-end time. CPU mode, discovery, gaps and full-group coverage need separate evidence."
+      },
+      "crawl_snapshot": {
+        "selected_publications": 5000,
+        "total_attempted": 5000,
+        "success_count": 4959,
+        "source_success_count": 4963,
+        "reference_success_count": 4996,
+        "quarantined_count": null,
+        "updated_at": "2026-11-17T00:45:41.363694+00:00",
+        "protocol_version": 4,
+        "is_legacy": false
+      },
+      "collection_errors": [],
+      "corpus_statistics": null
+    },
+    "23120358": {
+      "audit_available": true,
+      "expected_count": 5000,
+      "counts": {
+        "full_success": 4962,
+        "verified_exception": 35,
+        "references_unavailable": 3,
+        "pending": 0
+      },
+      "unassessed_count": 0,
+      "success_rate": 0.9924,
+      "operational_closed": true,
+      "academic_exception_approval_pending": true,
+      "audited_at": "2026-11-25T07:11:34.479003+00:00",
+      "audit_sha256": "015229e7954c4cf7b72a42aea2b77210e2b61e748df0b285e8d4a2ab9ade8cfa",
+      "source_sha256": "69413196afffa2abcd42a870e9f7e05a22d085ab16af47defd483995314e5f57",
+      "note": "Derived from the saved full audit; raw files are not re-audited by this report.",
+      "student_id": "23120358",
+      "benchmark": {
+        "session_count": 73,
+        "completed_sessions": 72,
+        "measured_worker_seconds": 43163.75961830001,
+        "completed_session_wall_union_seconds": 43163.16764879227,
+        "end_to_end_seconds": null,
+        "average_process_tree_rss_bytes": 599118260.8529887,
+        "peak_single_worker_rss_bytes": 724754432,
+        "paper_attempts": 0,
+        "mean_attempt_seconds": null,
+        "coverage_count": null,
+        "coverage_complete": false,
+        "all_sessions_colab": true,
+        "source_releases": [
+          "9b4cfdb08ef53fd40ee9b18b02a49d054b57eb62b7df37543b814710e348fc9c",
+          "ed67665120c0759b863305d7b671d97eefb5a66679442e2be1208e06bdcf3b27"
+        ],
+        "final_benchmark_verified": false,
+        "note": "Worker sum/interval union are not whole-system end-to-end time. CPU mode, discovery, gaps and full-group coverage need separate evidence."
+      },
+      "crawl_snapshot": {
+        "selected_publications": 5000,
+        "total_attempted": 5000,
+        "success_count": 719,
+        "source_success_count": 3158,
+        "reference_success_count": 950,
+        "quarantined_count": 63,
+        "updated_at": "2026-11-21T11:45:58.047942+00:00",
+        "protocol_version": 4,
+        "is_legacy": false
+      },
+      "collection_errors": [],
+      "corpus_statistics": null
+    },
+    "23120345": {
+      "audit_available": true,
+      "expected_count": 5000,
+      "counts": {
+        "full_success": 4967,
+        "verified_exception": 29,
+        "references_unavailable": 4,
+        "pending": 0
+      },
+      "unassessed_count": 0,
+      "success_rate": 0.9934,
+      "operational_closed": true,
+      "academic_exception_approval_pending": true,
+      "audited_at": "2026-11-30T11:52:22.462683+00:00",
+      "audit_sha256": "421e31aaeb17899b5ac4bf2520bdc6e82b0c729881336887f7266b0983b1b7d1",
+      "source_sha256": "69413196afffa2abcd42a870e9f7e05a22d085ab16af47defd483995314e5f57",
+      "note": "Derived from the saved full audit; raw files are not re-audited by this report.",
+      "student_id": "23120345",
+      "benchmark": {
+        "session_count": 100,
+        "completed_sessions": 95,
+        "measured_worker_seconds": 56844.50386497102,
+        "completed_session_wall_union_seconds": 56844.157728910446,
+        "end_to_end_seconds": null,
+        "average_process_tree_rss_bytes": 583669197.0272793,
+        "peak_single_worker_rss_bytes": 739586048,
+        "paper_attempts": 0,
+        "mean_attempt_seconds": null,
+        "coverage_count": null,
+        "coverage_complete": false,
+        "all_sessions_colab": true,
+        "source_releases": [
+          "0b51deae5611a1853cfc53b9e32bc01e33fefbe971bf3c81900722a062bd0b91",
+          "0f0b24763ca29b4bf30b8bcd24ca77af5bf65d7b25a60bb35327ce92c19d2cbb",
+          "38e28f42e5696587f74cbc0a08cb3a55ee67e8cf735377656bcbcc239fee92fa",
+          "ed67665120c0759b863305d7b671d97eefb5a66679442e2be1208e06bdcf3b27"
+        ],
+        "final_benchmark_verified": false,
+        "note": "Worker sum/interval union are not whole-system end-to-end time. CPU mode, discovery, gaps and full-group coverage need separate evidence."
+      },
+      "crawl_snapshot": {
+        "selected_publications": 5000,
+        "total_attempted": 5000,
+        "success_count": 590,
+        "source_success_count": 4969,
+        "reference_success_count": 873,
+        "quarantined_count": 36,
+        "updated_at": "2026-11-19T11:30:14.792491+00:00",
+        "protocol_version": 4,
+        "is_legacy": false
+      },
+      "collection_errors": [],
+      "corpus_statistics": null
+    }
+  },
+  "final_report": false,
+  "note": "Crawl counters are provisional. Unknown values remain null; exceptions are not successful downloads."
+}

@@ -759,11 +759,13 @@ Dự án chỉ hoàn thành khi:
 |:---|:---:|:---|:---|:---|
 | **Phạm Minh Thông** | `23120364` | `m1-team-v4/23120364/main/full/23120364/raw/` | **ĐÃ CHỐT (`operational_closed=True`)** | `4.959` `full_success`, `37` `verified_exception` (rút bài HTTP 404 có bằng chứng), `4` `references_unavailable` (S2 404) |
 | **Nguyễn Tiến Thành** | `23120358` | `m1-team-v4/23120358/main/full/23120358/raw/` | **ĐÃ CHỐT (`operational_closed=True`)** | `4.962` `full_success`, `35` `verified_exception` (rút bài HTTP 404 có bằng chứng), `3` `references_unavailable` (S2 404) |
-| **Nguyễn Trịnh Quang** | `23120345` | `m1-team-v4/23120345/main/full/23120345/raw/` | **Đang cào tiếp** | `1.669` `full_success`, `11` `verified_exception`, `2` `references_unavailable`, `3.318` `pending` |
+| **Nguyễn Trịnh Quang** | `23120345` | `m1-team-v4/23120345/main/full/23120345/raw/` | **ĐÃ CHỐT (`operational_closed=True`)** | `4.967` `full_success`, `29` `verified_exception` (rút bài HTTP 404 có bằng chứng), `4` `references_unavailable` (S2 404), `0` `pending` |
 
-**Nguyên tắc chạy song song không chờ đợi:**
-1. Thành bắt đầu code trên local/fixture (`tests/fixtures/synthetic_paper/`), test pilot trên 30 bài thật, rồi **chạy production M2 ngay lập tức trên `10.000` bài đã đóng băng** của `23120364` và `23120358` (không đụng/sửa bất kỳ byte nào trong `raw/`).
-2. Khi dải `23120345` của Quang đóng sổ (`operational_closed=True`), chỉ cần chạy lại đúng 1 lệnh có `--resume` cho `23120345` để hoàn tất đủ `15.000` bài toàn nhóm.
+**Tổng hợp toàn nhóm M1 (`15.000 / 15.000` ID đã kiểm toán, `pending = 0`):** `14.888` `full_success` (`99,25%`), `101` `verified_exception`, `11` `references_unavailable`. Toàn bộ 3/3 dải đã sẵn sàng làm đầu vào đóng băng cho Milestone 2.
+
+**Nguyên tắc chạy M2 trên dữ liệu đã đóng băng:**
+1. Thành bắt đầu code trên local/fixture (`tests/fixtures/synthetic_paper/`), test pilot trên 30 bài thật, rồi **chạy production M2 ngay lập tức trên đủ `15.000` bài đã đóng băng** của cả 3 dải `23120364`, `23120358`, `23120345` (không đụng/sửa bất kỳ byte nào trong `raw/`).
+2. Sử dụng cờ `--resume` để đảm bảo khả năng tiếp tục an toàn nếu phiên Colab bị ngắt giữa chừng.
 3. **Ràng buộc công cụ từ Giảng viên (Q&A):** Mọi thư viện/xử lý trong parser bắt buộc chạy **offline trên Google Colab CPU-only**, **tuyệt đối không gọi API bên ngoài** (không gọi LLM API, không gọi server GROBID ngoài). Sử dụng bộ phân tích tất định trên CPU (`pylatexenc`, `bibtexparser`, `regex`, state-machine scanner tự viết có kiểm soát).
 
 ---
