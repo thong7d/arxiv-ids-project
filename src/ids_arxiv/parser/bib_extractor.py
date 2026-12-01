@@ -111,9 +111,23 @@ def latex_to_clean_text(raw: str) -> str:
     if not raw:
         return ""
     s = raw.strip()
-    # Unwrap simple protective braces like {BERT} -> BERT while keeping accented sequences for latex2text
+    if "\\" not in s:
+        # Fast path (>90% of BibTeX fields & section titles): zero LaTeX macros -> skip LatexNodes2Text!
+        return " ".join(s.replace("{", "").replace("}", "").replace("~", " ").split()).strip()
+
     s = re.sub(r"\\newblock\b", " ", s)
     s = re.sub(r"\\(?:emph|textit|textbf|textrm|textsc|textsf|texttt)\s*\{([^{}]*)\}", r"\1", s)
+    # Handle common escaped symbols directly before checking if heavy pylatexenc is still needed
+    s = (
+        s.replace(r"\&", "&")
+        .replace(r"\%", "%")
+        .replace(r"\_", "_")
+        .replace(r"\#", "#")
+        .replace(r"\$", "$")
+    )
+    if "\\" not in s:
+        return " ".join(s.replace("{", "").replace("}", "").replace("~", " ").split()).strip()
+
     try:
         decoded = _L2T.latex_to_text(s)
     except Exception:
@@ -402,7 +416,11 @@ def _read_bib_field_expr(body: str, pos: int, strings: Dict[str, str]) -> Tuple[
     return "".join(parts), i
 
 
-def parse_bib_text_tolerant(bib_text: str, version_str: str = "1") -> List[RawBibEntry]:
+def parse_bib_text_tolerant(
+    bib_text: str,
+    version_str: str = "1",
+    allowed_keys: Optional[Set[str]] = None,
+) -> List[RawBibEntry]:
     """Fault-tolerant brace-balanced BibTeX parser supporting `@STRING` and malformed neighbors."""
     if not bib_text:
         return []
@@ -448,6 +466,8 @@ def parse_bib_text_tolerant(bib_text: str, version_str: str = "1") -> List[RawBi
             continue
         key = inner[:comma_idx].strip()
         if not key or any(c.isspace() for c in key):
+            continue
+        if allowed_keys is not None and key not in allowed_keys:
             continue
 
         fields_body = inner[comma_idx + 1 :]
@@ -741,19 +761,32 @@ def extract_version_references(
             selected_bibs = all_bib_files
 
         bib_entries: List[RawBibEntry] = []
-        for bf in selected_bibs:
-            raw_bib, _ = read_tex_safe(bf)
-            stats["bib_files_read"] += 1
-            bib_entries.extend(parse_bib_text_tolerant(raw_bib, version_str=version_str))
+        raw_total = 0
+        # Fast pre-scan of keys if we can filter uncited entries upfront
+        use_filter: Optional[Set[str]] = None
+        if not any_nocite_star and all_cited_keys_across_versions:
+            raw_texts = [read_tex_safe(bf)[0] for bf in selected_bibs]
+            stats["bib_files_read"] += len(selected_bibs)
+            all_keys_in_bibs = set(
+                re.findall(r"@\s*[A-Za-z]+\s*[{(]\s*([^,\s]+)\s*,", "\n".join(raw_texts))
+            ) - {"comment", "preamble", "string"}
+            raw_total = len(all_keys_in_bibs)
+            if all_keys_in_bibs & all_cited_keys_across_versions:
+                use_filter = all_cited_keys_across_versions
+            for raw_bib in raw_texts:
+                bib_entries.extend(
+                    parse_bib_text_tolerant(raw_bib, version_str=version_str, allowed_keys=use_filter)
+                )
+        else:
+            for bf in selected_bibs:
+                raw_bib, _ = read_tex_safe(bf)
+                stats["bib_files_read"] += 1
+                bib_entries.extend(parse_bib_text_tolerant(raw_bib, version_str=version_str))
+            raw_total = len(bib_entries)
 
-        stats["tier1_bib_raw"] = len(bib_entries)
-        if bib_entries and not any_nocite_star and all_cited_keys_across_versions:
-            bib_keys = {e.citation_key for e in bib_entries}
-            overlap = bib_keys & all_cited_keys_across_versions
-            if overlap:
-                kept = [e for e in bib_entries if e.citation_key in all_cited_keys_across_versions]
-                stats["uncited_bib_pruned"] = len(bib_entries) - len(kept)
-                bib_entries = kept
+        stats["tier1_bib_raw"] = max(raw_total, len(bib_entries))
+        if use_filter is not None:
+            stats["uncited_bib_pruned"] = max(0, stats["tier1_bib_raw"] - len(bib_entries))
         collected.extend(bib_entries)
 
     if scan_result.bibitem_blocks:

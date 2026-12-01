@@ -75,10 +75,12 @@ ABBREVIATIONS = (
     "co.",
 )
 
-ABBREV_PATTERNS = [
-    re.compile(r"(?<![A-Za-z])" + re.escape(abbr).replace(r"\.", r"\.") + r"(?=\s|$|[,;:)\]])", re.I)
-    for abbr in sorted(ABBREVIATIONS, key=len, reverse=True)
-]
+ABBREV_COMBINED_RE = re.compile(
+    r"(?<![A-Za-z])(?:"
+    + "|".join(re.escape(abbr) for abbr in sorted(ABBREVIATIONS, key=len, reverse=True))
+    + r")(?=\s|$|[,;:)\]])",
+    re.I,
+)
 
 REF_CMD_RE = re.compile(r"\\(?:eqref|autoref|cref|Cref|ref|pageref)\*?(?![A-Za-z])")
 URL_HREF_RE = re.compile(r"\\(url|href)(?![A-Za-z])")
@@ -220,9 +222,8 @@ def _split_paragraph_sentences(paragraph: str) -> List[str]:
     s = s.replace("...", f"{DOT_SHIELD}{DOT_SHIELD}{DOT_SHIELD}")
     # Shield decimal numbers e.g. 3.14, 99.5
     s = re.sub(r"(\d)\.(\d)", rf"\1{DOT_SHIELD}\2", s)
-    # Shield known abbreviations
-    for pat in ABBREV_PATTERNS:
-        s = pat.sub(lambda m: m.group(0).replace(".", DOT_SHIELD), s)
+    # Shield known abbreviations in a single compiled regex pass
+    s = ABBREV_COMBINED_RE.sub(lambda m: m.group(0).replace(".", DOT_SHIELD), s)
     # Shield single uppercase author initials e.g. "A. Turing", "J. R. Smith"
     s = re.sub(r"\b([A-Z])\.(?=\s+[A-Z])", rf"\1{DOT_SHIELD}", s)
 

@@ -34,6 +34,14 @@ from .hierarchy_builder import build_version_hierarchy
 PARSER_VERSION = "2.0.0"
 
 
+def _write_json_fast(path: Path, value: Any) -> None:
+    """Atomic temp-rename JSON write without per-file hardware `fsync` overhead for high-volume M2 output."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+    tmp.replace(path)
+
+
 def _read_json_safe(path: Path, default: Any = None) -> Any:
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -148,9 +156,9 @@ def _write_fallback_failure_outputs(
         "version_states": version_states,
         "element_kinds": {},
     }
-    atomic_json(out_paper_dir / "hierarchy.json", hierarchy_payload)
+    _write_json_fast(out_paper_dir / "hierarchy.json", hierarchy_payload)
     (out_paper_dir / "refs.bib").write_text("", encoding="utf-8")
-    atomic_json(out_paper_dir / "bibtex_entries.json", [])
+    _write_json_fast(out_paper_dir / "bibtex_entries.json", [])
 
     output_bytes = sum(
         (out_paper_dir / name).stat().st_size
@@ -185,7 +193,7 @@ def _write_fallback_failure_outputs(
         "elapsed_seconds": round(time.monotonic() - started_mono, 6),
         "updated_at": utc_now(),
     }
-    atomic_json(out_paper_dir / "parse_status.json", status)
+    _write_json_fast(out_paper_dir / "parse_status.json", status)
     return status
 
 
@@ -325,13 +333,13 @@ def parse_publication(
             known_bib_keys=known_bib_keys,
         )
 
-        # Persist all 4 contract files atomically
+        # Persist all 4 contract files atomically without per-file hardware fsync bottleneck
         out_paper_dir.mkdir(parents=True, exist_ok=True)
-        atomic_json(out_paper_dir / "hierarchy.json", hierarchy_payload)
+        _write_json_fast(out_paper_dir / "hierarchy.json", hierarchy_payload)
         tmp_bib = out_paper_dir / f".refs.bib.{os.getpid()}.tmp"
         tmp_bib.write_text(bib_text, encoding="utf-8")
         tmp_bib.replace(out_paper_dir / "refs.bib")
-        atomic_json(out_paper_dir / "bibtex_entries.json", canonical_bibs)
+        _write_json_fast(out_paper_dir / "bibtex_entries.json", canonical_bibs)
 
         val_res = validate_processed_paper(out_paper_dir)
         has_tex_vers = any(st == "parsed" for st in version_states.values())
@@ -380,7 +388,7 @@ def parse_publication(
             "elapsed_seconds": round(time.monotonic() - started, 6),
             "updated_at": utc_now(),
         }
-        atomic_json(status_path, status)
+        _write_json_fast(status_path, status)
         return status
 
     except Exception as exc:
