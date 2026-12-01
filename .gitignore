@@ -13,7 +13,13 @@ venv.bak/
 
 # Data & pipeline storage (CRITICAL: Never commit raw/processed data or archives)
 data/
-artifacts/
+artifacts/*
+!artifacts/m1-report/
+artifacts/m1-report/*
+!artifacts/m1-report/snapshot.json
+!artifacts/m2-report/
+artifacts/m2-report/*
+!artifacts/m2-report/snapshot.json
 exports/
 sources/
 bulk/

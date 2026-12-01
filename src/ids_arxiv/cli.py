@@ -147,7 +147,15 @@ def validate(
             raise typer.Exit(code=1)
 
     elif stage == "processed":
-        paper_dirs = [d for d in path.iterdir() if d.is_dir()] if path.exists() else []
+        paper_dirs = (
+            [
+                d
+                for d in path.iterdir()
+                if d.is_dir() and not d.name.startswith(".") and d.name != "benchmark_m2"
+            ]
+            if path.exists()
+            else []
+        )
         if not paper_dirs:
             console.print("[yellow]No paper directories found in path.[/yellow]")
             return
@@ -246,10 +254,67 @@ def parse(
         "-o",
         help="Output directory for processed hierarchy and bibtex.",
     ),
-    resume: bool = typer.Option(True, "--resume"),
+    manifest: Optional[Path] = typer.Option(
+        None,
+        "--manifest",
+        "-m",
+        help="Optional papers.parquet manifest to enforce exact publication coverage.",
+    ),
+    student_id: Optional[str] = typer.Option(
+        None,
+        "--student-id",
+        help="Optional student ID (MSSV) to filter publications to that member's range.",
+    ),
+    config: Path = typer.Option(
+        Path("configs/members.csv"),
+        "--config",
+        help="Path to members.csv configuration file.",
+    ),
+    workers: int = typer.Option(
+        1,
+        "--workers",
+        "-w",
+        min=1,
+        max=16,
+        help="Number of worker processes (use 2 on Google Colab CPU).",
+    ),
+    paper_timeout: float = typer.Option(
+        60.0,
+        "--paper-timeout",
+        min=5.0,
+        help="Per-paper timeout in seconds when running with multiple workers.",
+    ),
+    limit: Optional[int] = typer.Option(
+        None,
+        "--limit",
+        "-l",
+        help="Optional limit on number of publications to parse (pilot/debug).",
+    ),
+    resume: bool = typer.Option(
+        True,
+        "--resume/--no-resume",
+        help="Skip publications whose processed output matches current parser & input fingerprint.",
+    ),
 ):
     """Parse hierarchical structure, normalize math, and deduplicate (Milestone 2)."""
-    console.print("[bold cyan]Parse command placeholder (Phase 3 implementation)[/bold cyan]")
+    from .parser import run_parsing_pipeline
+
+    summary = run_parsing_pipeline(
+        input_dir=input_dir,
+        output_dir=output_dir,
+        manifest_path=manifest,
+        student_id=student_id,
+        members_config=config,
+        resume=resume,
+        workers=workers,
+        paper_timeout=paper_timeout,
+        limit=limit,
+    )
+    console.print(
+        f"[bold green][OK] Parsed {summary['processed_publications']}/{summary['total_publications']} "
+        f"publications into {output_dir}[/bold green]"
+    )
+    console.print(summary)
 
 
 @app.command()
@@ -339,18 +404,46 @@ def benchmark(
         help="Benchmark stage: 'crawl' or 'parse'.",
     ),
     manifest: Path = typer.Option(Path("data/manifests/papers.parquet"), "--manifest"),
+    input_dir: Path = typer.Option(Path("data/raw"), "--input", "-i"),
     output: Path = typer.Option(Path("data/benchmark-full/raw"), "--output"),
     config: Path = typer.Option(Path("configs/members.csv"), "--config"),
+    student_id: Optional[str] = typer.Option(None, "--student-id"),
+    workers: int = typer.Option(2, "--workers", min=1, max=16),
     max_hours: float = typer.Option(10.0, "--max-hours", min=0.1, max=11.0),
     summary_only: bool = typer.Option(False, "--summary-only"),
 ):
     """Run performance benchmarking for Google Colab CPU report."""
     import os
 
+    if stage == "parse":
+        from .parser import run_parsing_pipeline
+
+        bdir = output.parent / "benchmark_m2"
+        if summary_only:
+            result = summarize_sessions(bdir)
+            atomic_json(output.parent / "benchmark_m2_summary.json", result)
+            console.print(result)
+            return
+        if not (Path("/content").is_dir() and os.getenv("COLAB_RELEASE_TAG")):
+            raise typer.BadParameter("Final benchmark must run on Google Colab CPU")
+        summary = run_parsing_pipeline(
+            input_dir=input_dir,
+            output_dir=output,
+            manifest_path=manifest if manifest.is_file() else None,
+            student_id=student_id,
+            members_config=config,
+            resume=False,
+            workers=workers,
+            benchmark_dir=bdir,
+        )
+        atomic_json(output.parent / "benchmark_m2_summary.json", summary)
+        console.print(summary)
+        return
+
     from .crawler.runner import run_crawling_pipeline
 
     if stage != "crawl":
-        raise typer.BadParameter("Parser benchmark is not implemented yet")
+        raise typer.BadParameter("Stage must be 'crawl' or 'parse'")
     if summary_only:
         result = summarize_sessions(output.parent / "benchmark")
         atomic_json(output.parent / "benchmark_summary.json", result)

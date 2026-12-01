@@ -34,6 +34,7 @@ def build_static_space_bundle(
     project_root: Path,
     stage_dir: Path,
     snapshot_path: Path | None = None,
+    m2_snapshot_path: Path | None = None,
     space_title: str = "IDS Nhom 13 - arXiv Pipeline Report",
 ) -> Path:
     stage_dir.mkdir(parents=True, exist_ok=True)
@@ -42,6 +43,8 @@ def build_static_space_bundle(
         env = dict(os.environ)
         if snapshot_path is not None and snapshot_path.is_file():
             env["IDS_M1_REPORT_SNAPSHOT"] = str(snapshot_path.resolve())
+        if m2_snapshot_path is not None and m2_snapshot_path.is_file():
+            env["IDS_M2_REPORT_SNAPSHOT"] = str(m2_snapshot_path.resolve())
         jb_bin = shutil.which("jupyter-book") or str(Path(sys.executable).with_name("jupyter-book"))
         subprocess.run(
             [
@@ -123,6 +126,12 @@ def main() -> int:
         help="Optional processed M2 directory.",
     )
     parser.add_argument(
+        "--processed-tar",
+        type=Path,
+        default=None,
+        help="Optional m2-processed-<student_id>.tar.gz archive (auto-extracted onto SSD staging).",
+    )
+    parser.add_argument(
         "--predictions",
         type=Path,
         default=None,
@@ -133,6 +142,12 @@ def main() -> int:
         type=Path,
         default=None,
         help="Optional M1 report snapshot.json when building the static Space.",
+    )
+    parser.add_argument(
+        "--m2-snapshot",
+        type=Path,
+        default=None,
+        help="Optional M2 report snapshot.json when building the static Space.",
     )
     parser.add_argument(
         "--work-dir",
@@ -154,6 +169,7 @@ def main() -> int:
             project_root=project_root,
             stage_dir=args.work_dir / "space",
             snapshot_path=args.snapshot,
+            m2_snapshot_path=args.m2_snapshot,
         )
         print(f"[OK] Prepared Static Space bundle at: {stage}")
         if args.dry_run:
@@ -183,14 +199,34 @@ def main() -> int:
     raw_dir = args.raw_dir or (
         args.drive_root / "m1-team-v4" / args.student_id / "main" / "full" / args.student_id / "raw"
     )
-    proc_dir = args.processed_dir or (
+    proc_tar = args.processed_tar or (
         args.drive_root
         / "m1-team-v4"
         / args.student_id
         / "main"
-        / "processed"
-        / args.student_id
+        / f"m2-processed-{args.student_id}.tar.gz"
     )
+    if args.processed_dir is not None:
+        proc_dir = args.processed_dir
+    elif proc_tar.is_file():
+        import tarfile
+
+        unpack_root = args.work_dir / f"m2-unpacked-{args.student_id}"
+        proc_dir = unpack_root / args.student_id
+        if not proc_dir.is_dir():
+            unpack_root.mkdir(parents=True, exist_ok=True)
+            print(f"[STAGE] Extracting {proc_tar} -> {unpack_root} ...")
+            with tarfile.open(proc_tar, "r:gz") as tar:
+                tar.extractall(unpack_root, filter="data")
+    else:
+        proc_dir = (
+            args.drive_root
+            / "m1-team-v4"
+            / args.student_id
+            / "main"
+            / "processed"
+            / args.student_id
+        )
     stage = args.work_dir / f"dataset-{args.student_id}"
     summary = export_student_dataset(
         student_id=args.student_id,

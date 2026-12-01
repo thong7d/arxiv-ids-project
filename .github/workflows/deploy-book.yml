@@ -5,6 +5,10 @@ on:
     branches: [ main ]
     paths:
       - 'book/**'
+      - 'artifacts/m1-report/snapshot.json'
+      - 'artifacts/m2-report/snapshot.json'
+      - 'src/ids_arxiv/m1_report.py'
+      - 'src/ids_arxiv/parser/m2_report.py'
       - '.github/workflows/deploy-book.yml'
   workflow_dispatch:
 

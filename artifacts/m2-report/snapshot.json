@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "stage": "m2_parsing",
+  "generated_at": "2026-12-01T16:16:06.136604+00:00",
+  "owners": {
+    "23120364": {
+      "owner": "23120364",
+      "expected_publications": 5000,
+      "observed_publications": 5000,
+      "success_publications": 5000,
+      "tex_publications": 4603,
+      "tex_success_publications": 4603,
+      "tex_parse_success_rate": 1.0,
+      "multi_version_tex_publications": 1814,
+      "version_state_counts": {
+        "parsed": 7274,
+        "pdf_only": 550,
+        "not_found_404": 40
+      },
+      "counts_by_kind": {
+        "document": 5164,
+        "section": 42455,
+        "sentence": 1783356,
+        "subsection": 47380,
+        "formula": 199345,
+        "figure": 56730,
+        "list": 20373,
+        "item": 65122,
+        "subsubsection": 13190,
+        "paragraph": 48675,
+        "chapter": 329
+      },
+      "depth_histogram": {
+        "3": 724,
+        "4": 1151,
+        "6": 762,
+        "5": 1171,
+        "2": 314,
+        "9": 40,
+        "7": 276,
+        "8": 138,
+        "10": 14,
+        "11": 3,
+        "1": 9
+      },
+      "error_codes": {},
+      "bib_tier_counts": {
+        "tier1_bib_raw": 2088050,
+        "tier2_bibitem": 55153,
+        "tier3_manual": 339
+      },
+      "raw_element_count": 3415217,
+      "dedup_element_count": 2282119,
+      "multi_version_raw_element_count": 2311495,
+      "multi_version_dedup_element_count": 1178397,
+      "raw_bib_count": 285328,
+      "uncited_bib_pruned_count": 1858214,
+      "dedup_bib_count": 187242,
+      "rewritten_cite_count": 8745,
+      "output_bytes": 973110685,
+      "mean_paper_parse_seconds": 0.6235597270000001,
+      "median_paper_parse_seconds": 0.3129785,
+      "benchmark": {
+        "wall_seconds": 1575.1149,
+        "mean_seconds_per_publication": 0.315023,
+        "peak_process_tree_rss_bytes": 1468559360
+      }
+    },
+    "23120358": {
+      "owner": "23120358",
+      "expected_publications": 5000,
+      "observed_publications": 5000,
+      "success_publications": 5000,
+      "tex_publications": 4588,
+      "tex_success_publications": 4588,
+      "tex_parse_success_rate": 1.0,
+      "multi_version_tex_publications": 1885,
+      "version_state_counts": {
+        "pdf_only": 564,
+        "parsed": 7313,
+        "not_found_404": 35
+      },
+      "counts_by_kind": {
+        "document": 5163,
+        "section": 41654,
+        "sentence": 1824210,
+        "figure": 56110,
+        "subsection": 45843,
+        "list": 20314,
+        "item": 64872,
+        "formula": 223878,
+        "paragraph": 53458,
+        "subsubsection": 12617,
+        "chapter": 129
+      },
+      "depth_histogram": {
+        "5": 1078,
+        "3": 737,
+        "4": 1188,
+        "10": 13,
+        "6": 805,
+        "2": 291,
+        "8": 144,
+        "7": 290,
+        "9": 30,
+        "1": 5,
+        "11": 3,
+        "12": 2,
+        "13": 1
+      },
+      "error_codes": {},
+      "bib_tier_counts": {
+        "tier1_bib_raw": 1746467,
+        "tier2_bibitem": 64504,
+        "tier3_manual": 453
+      },
+      "raw_element_count": 3419298,
+      "dedup_element_count": 2348248,
+      "multi_version_raw_element_count": 2329552,
+      "multi_version_dedup_element_count": 1258502,
+      "raw_bib_count": 290181,
+      "uncited_bib_pruned_count": 1521243,
+      "dedup_bib_count": 186893,
+      "rewritten_cite_count": 8701,
+      "output_bytes": 1003756884,
+      "mean_paper_parse_seconds": 0.574804433,
+      "median_paper_parse_seconds": 0.3067705,
+      "benchmark": {
+        "wall_seconds": 1448.5301,
+        "mean_seconds_per_publication": 0.289706,
+        "peak_process_tree_rss_bytes": 2032775168
+      }
+    },
+    "23120345": {
+      "owner": "23120345",
+      "expected_publications": 5000,
+      "observed_publications": 5000,
+      "success_publications": 5000,
+      "tex_publications": 4582,
+      "tex_success_publications": 4582,
+      "tex_parse_success_rate": 1.0,
+      "multi_version_tex_publications": 1801,
+      "version_state_counts": {
+        "pdf_only": 580,
+        "parsed": 7154,
+        "not_found_404": 32
+      },
+      "counts_by_kind": {
+        "document": 5138,
+        "sentence": 1780590,
+        "section": 40968,
+        "figure": 55101,
+        "list": 19533,
+        "item": 62087,
+        "subsection": 45605,
+        "subsubsection": 13235,
+        "formula": 209965,
+        "paragraph": 48332,
+        "chapter": 196
+      },
+      "depth_histogram": {
+        "4": 1195,
+        "3": 700,
+        "5": 1133,
+        "8": 122,
+        "6": 792,
+        "7": 284,
+        "2": 290,
+        "9": 33,
+        "10": 16,
+        "1": 14,
+        "11": 1,
+        "12": 1,
+        "13": 1
+      },
+      "error_codes": {},
+      "bib_tier_counts": {
+        "tier1_bib_raw": 2014380,
+        "tier2_bibitem": 55930,
+        "tier3_manual": 704
+      },
+      "raw_element_count": 3227007,
+      "dedup_element_count": 2280750,
+      "multi_version_raw_element_count": 2104137,
+      "multi_version_dedup_element_count": 1157880,
+      "raw_bib_count": 289049,
+      "uncited_bib_pruned_count": 1781965,
+      "dedup_bib_count": 189269,
+      "rewritten_cite_count": 7112,
+      "output_bytes": 968419670,
+      "mean_paper_parse_seconds": 0.5212440474,
+      "median_paper_parse_seconds": 0.279073,
+      "benchmark": {
+        "wall_seconds": 1313.7717,
+        "mean_seconds_per_publication": 0.262754,
+        "peak_process_tree_rss_bytes": 1758875648
+      }
+    }
+  }
+}
