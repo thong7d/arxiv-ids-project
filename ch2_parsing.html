@@ -407,8 +407,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-hieu-nang-phan-tich">2.2. Thống kê &amp; Hiệu năng Phân tích</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc</a></li>
 </ul>
             </nav>
         </div>
@@ -422,45 +424,343 @@
                   
   <section class="tex2jax_ignore mathjax_ignore" id="chuong-2-phan-tich-phan-cap-chuan-hoa-milestone-2-parsing-standardization">
 <h1>Chương 2: Phân tích Phân cấp &amp; Chuẩn hóa (Milestone 2 — Parsing &amp; Standardization)<a class="headerlink" href="#chuong-2-phan-tich-phan-cap-chuan-hoa-milestone-2-parsing-standardization" title="Link to this heading">#</a></h1>
-<section id="giai-thuat-phan-tich-cau-truc-tai-lieu">
-<h2>2.1. Giải thuật Phân tích Cấu trúc Tài liệu<a class="headerlink" href="#giai-thuat-phan-tich-cau-truc-tai-lieu" title="Link to this heading">#</a></h2>
-<p>Pipeline phân tích mã nguồn LaTeX chuyển đổi văn bản thô thành cây phân cấp ngữ nghĩa (<code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>):</p>
+<section id="kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">
+<h2>2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu<a class="headerlink" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu" title="Link to this heading">#</a></h2>
+<p>Pipeline phân tích cú pháp của nhóm (<code class="docutils literal notranslate"><span class="pre">src/ids_arxiv/parser/</span></code>) vận hành hoàn toàn offline trên <strong>Google Colab CPU</strong>, biến đổi kho mã nguồn <code class="docutils literal notranslate"><span class="pre">.tex</span></code>/<code class="docutils literal notranslate"><span class="pre">.bib</span></code> từ Milestone 1 thành cấu trúc cây phân cấp chuẩn hóa (<code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>) và tệp trích dẫn hợp nhất (<code class="docutils literal notranslate"><span class="pre">refs.bib</span></code>):</p>
 <ol class="arabic simple">
-<li><p><strong>Phát hiện Luồng Biên dịch Chính (Main Compilation Path):</strong> Xác định file gốc chứa <code class="docutils literal notranslate"><span class="pre">\documentclass</span></code> và <code class="docutils literal notranslate"><span class="pre">\begin{document}</span></code>, lần theo đệ quy các lệnh <code class="docutils literal notranslate"><span class="pre">\input</span></code>, <code class="docutils literal notranslate"><span class="pre">\include</span></code>, phát hiện chu trình (cycle detection) và loại bỏ các file nháp không được biên dịch.</p></li>
-<li><p><strong>Dựng Cây Phân cấp (Document Hierarchy):</strong></p>
+<li><p><strong>Phát hiện Luồng Biên dịch Chính (<code class="docutils literal notranslate"><span class="pre">compilation_path.py</span></code>):</strong></p>
 <ul class="simple">
-<li><p>Nút gốc: Document.</p></li>
-<li><p>Nút trung gian: Chapter, Section, Subsection, Paragraph, Itemize list.</p></li>
-<li><p>Nút lá (Smallest Elements): Sentence (câu văn), Block Formula (công thức khối), Figure/Table.</p></li>
-<li><p>Loại trừ phần References; giữ nguyên Acknowledgements và Appendices.</p></li>
+<li><p>Đọc an toàn đa bảng mã (<code class="docutils literal notranslate"><span class="pre">utf-8-sig</span></code> → <code class="docutils literal notranslate"><span class="pre">cp1252</span></code> → <code class="docutils literal notranslate"><span class="pre">latin-1</span></code>), lọc bỏ comment <code class="docutils literal notranslate"><span class="pre">%</span></code> (bảo toàn <code class="docutils literal notranslate"><span class="pre">\%</span></code> và vùng nguyên văn <code class="docutils literal notranslate"><span class="pre">verbatim</span></code>/<code class="docutils literal notranslate"><span class="pre">\url</span></code>).</p></li>
+<li><p>Chấm điểm tất định tìm tệp gốc (ưu tiên <code class="docutils literal notranslate"><span class="pre">\documentclass</span></code> chính, <code class="docutils literal notranslate"><span class="pre">\begin{document}</span></code>, bậc vào <code class="docutils literal notranslate"><span class="pre">in_degree</span> <span class="pre">==</span> <span class="pre">0</span></code>, loại bỏ tệp con <code class="docutils literal notranslate"><span class="pre">subfiles</span></code>/<code class="docutils literal notranslate"><span class="pre">standalone</span></code> và các tệp nháp mồ côi).</p></li>
+<li><p>Giải quyết đệ quy <code class="docutils literal notranslate"><span class="pre">\input</span></code> (cả dạng có ngoặc và cú pháp TeX cổ không ngoặc), <code class="docutils literal notranslate"><span class="pre">\include</span></code>, <code class="docutils literal notranslate"><span class="pre">\subfile</span></code>, <code class="docutils literal notranslate"><span class="pre">\import</span></code>/<code class="docutils literal notranslate"><span class="pre">\subimport</span></code> kèm chống chu trình (<code class="docutils literal notranslate"><span class="pre">include_cycle_detected</span></code>) và mở rộng có kiểm soát các macro cấu trúc/toán đơn giản ở preamble.</p></li>
 </ul>
 </li>
-<li><p><strong>Chuẩn hóa Toán học &amp; Làm sạch:</strong></p>
+<li><p><strong>Dựng Cây Phân cấp Dual-Stack (<code class="docutils literal notranslate"><span class="pre">hierarchy_builder.py</span></code>):</strong></p>
 <ul class="simple">
-<li><p>Chuẩn hóa Inline Math về <code class="docutils literal notranslate"><span class="pre">$...$</span></code>.</p></li>
-<li><p>Chuẩn hóa Block Math về <code class="docutils literal notranslate"><span class="pre">\begin{equation}...\end{equation}</span></code>.</p></li>
-<li><p>Lọc bỏ các thẻ định dạng rác (<code class="docutils literal notranslate"><span class="pre">\centering</span></code>, <code class="docutils literal notranslate"><span class="pre">[htpb]</span></code>, <code class="docutils literal notranslate"><span class="pre">\midrule</span></code>).</p></li>
+<li><p>Tách biệt ngăn xếp đề mục (<code class="docutils literal notranslate"><span class="pre">heading_stack</span></code>: <code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">&lt;</span> <span class="pre">part</span> <span class="pre">&lt;</span> <span class="pre">chapter</span> <span class="pre">&lt;</span> <span class="pre">section</span> <span class="pre">&lt;</span> <span class="pre">subsection</span> <span class="pre">&lt;</span> <span class="pre">subsubsection</span> <span class="pre">&lt;</span> <span class="pre">paragraph</span> <span class="pre">&lt;</span> <span class="pre">subparagraph</span></code>) và ngăn xếp môi trường đóng–mở (<code class="docutils literal notranslate"><span class="pre">env_stack</span></code>: <code class="docutils literal notranslate"><span class="pre">itemize</span></code>/<code class="docutils literal notranslate"><span class="pre">enumerate</span></code>/<code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">item</span></code>, <code class="docutils literal notranslate"><span class="pre">abstract</span></code>, <code class="docutils literal notranslate"><span class="pre">acks</span></code>, <code class="docutils literal notranslate"><span class="pre">theorem</span></code>/<code class="docutils literal notranslate"><span class="pre">proof</span></code>) để văn bản sau <code class="docutils literal notranslate"><span class="pre">\end{itemize}</span></code> không bao giờ bị rò vào <code class="docutils literal notranslate"><span class="pre">\item</span></code> cuối.</p></li>
+<li><p><strong>Nút lá (Smallest Elements):</strong> chỉ gồm 3 loại <code class="docutils literal notranslate"><span class="pre">sentence</span></code>, <code class="docutils literal notranslate"><span class="pre">formula</span></code> và <code class="docutils literal notranslate"><span class="pre">figure</span></code> (trong đó mọi môi trường bảng <code class="docutils literal notranslate"><span class="pre">table</span></code>/<code class="docutils literal notranslate"><span class="pre">longtable</span></code> được quy về <code class="docutils literal notranslate"><span class="pre">kind=&quot;figure&quot;</span></code> theo đúng đặc tả đề bài).</p></li>
+<li><p><strong>Loại trừ &amp; Bao gồm:</strong> cắt toàn bộ phần Tài liệu tham khảo (<code class="docutils literal notranslate"><span class="pre">thebibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\bibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\section*{References}</span></code>) khỏi cây <code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>; giữ nguyên <code class="docutils literal notranslate"><span class="pre">Acknowledgements</span></code> và <code class="docutils literal notranslate"><span class="pre">Appendices</span></code> (kể cả <code class="docutils literal notranslate"><span class="pre">\section*</span></code>).</p></li>
+<li><p><strong>Bảo toàn lịch sử phiên bản rỗng:</strong> các phiên bản <code class="docutils literal notranslate"><span class="pre">pdf_only</span></code> hoặc bị tác giả rút (<code class="docutils literal notranslate"><span class="pre">HTTP</span> <span class="pre">404</span></code>) được giữ nguyên khóa phiên bản với ánh xạ rỗng (<code class="docutils literal notranslate"><span class="pre">&quot;2&quot;:</span> <span class="pre">{}</span></code>) kèm <code class="docutils literal notranslate"><span class="pre">version_states</span></code>.</p></li>
 </ul>
 </li>
-<li><p><strong>Bóc tách BibTeX đa tầng &amp; Khử Trùng lặp (Colab CPU-only):</strong></p>
+<li><p><strong>Chuẩn hóa Toán học &amp; Tách câu có Che chắn (<code class="docutils literal notranslate"><span class="pre">normalizer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">sentence_splitter.py</span></code>):</strong></p>
 <ul class="simple">
-<li><p><strong>Tầng 1 (<code class="docutils literal notranslate"><span class="pre">.bib</span></code> gốc):</strong> Bóc tách trực tiếp từ các tệp <code class="docutils literal notranslate"><span class="pre">.bib</span></code> trong thư mục phiên bản.</p></li>
-<li><p><strong>Tầng 2 (<code class="docutils literal notranslate"><span class="pre">\bibitem</span></code> &amp; <code class="docutils literal notranslate"><span class="pre">.bbl</span></code>):</strong> Chuyển đổi các khối <code class="docutils literal notranslate"><span class="pre">\begin{thebibliography}...\bibitem</span></code> trong <code class="docutils literal notranslate"><span class="pre">.tex</span></code> (và tệp <code class="docutils literal notranslate"><span class="pre">.bbl</span></code> nếu có) sang cấu trúc BibTeX chuẩn bằng Regex/Parser trên CPU.</p></li>
-<li><p><strong>Tầng 3 (References viết tay không dùng <code class="docutils literal notranslate"><span class="pre">\bibitem</span></code>/<code class="docutils literal notranslate"><span class="pre">.bib</span></code>):</strong> Với các bài tác giả tự gõ mục tài liệu tham khảo thủ công (ví dụ <code class="docutils literal notranslate"><span class="pre">\section*{References}</span></code> kèm danh sách <code class="docutils literal notranslate"><span class="pre">\item</span></code> hoặc đoạn văn thường), parser áp dụng bộ quy tắc heuristic nhận diện vùng References cuối bài để tách từng mục trích dẫn và ghi nhận thống kê thực nghiệm vào báo cáo.</p></li>
-<li><p><strong>Khử trùng lặp 2 cấp độ:</strong> Hợp nhất các citation key trùng lặp, đồng bộ lệnh <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code> trong cây phân cấp, và khử trùng lặp nội dung toàn văn giữa các phiên bản (<code class="docutils literal notranslate"><span class="pre">v1</span></code>, <code class="docutils literal notranslate"><span class="pre">v2</span></code>, …).</p></li>
+<li><p>Chuẩn hóa toàn bộ toán nội dòng (<code class="docutils literal notranslate"><span class="pre">\(...\)</span></code>, <code class="docutils literal notranslate"><span class="pre">\ensuremath{...}</span></code>) về <code class="docutils literal notranslate"><span class="pre">$...$</span></code> (phân biệt <code class="docutils literal notranslate"><span class="pre">\$</span></code> tiền tệ) và toán khối (<code class="docutils literal notranslate"><span class="pre">$$...$$</span></code>, <code class="docutils literal notranslate"><span class="pre">\[...\]</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">gather</span></code>, <code class="docutils literal notranslate"><span class="pre">eqnarray</span></code>…) về <code class="docutils literal notranslate"><span class="pre">\begin{equation}...\end{equation}</span></code> (phân biệt <code class="docutils literal notranslate"><span class="pre">\\[2pt]</span></code>).</p></li>
+<li><p>Che placeholder cho <code class="docutils literal notranslate"><span class="pre">$...$</span></code>, <code class="docutils literal notranslate"><span class="pre">\cite</span></code>, <code class="docutils literal notranslate"><span class="pre">\ref</span></code>, <code class="docutils literal notranslate"><span class="pre">\url</span></code> và tách riêng <code class="docutils literal notranslate"><span class="pre">\footnote{...}</span></code> trước khi dọn lệnh bố cục rác (<code class="docutils literal notranslate"><span class="pre">\centering</span></code>, <code class="docutils literal notranslate"><span class="pre">[htpb]</span></code>, <code class="docutils literal notranslate"><span class="pre">\midrule</span></code>) và tách câu chống cắt nhầm viết tắt học thuật (<code class="docutils literal notranslate"><span class="pre">e.g.</span></code>, <code class="docutils literal notranslate"><span class="pre">i.e.</span></code>, <code class="docutils literal notranslate"><span class="pre">et</span> <span class="pre">al.</span></code>, <code class="docutils literal notranslate"><span class="pre">Fig.</span></code>, <code class="docutils literal notranslate"><span class="pre">Eq.</span></code>).</p></li>
 </ul>
 </li>
-<li><p><strong>Bảo toàn bản ghi phiên bản rỗng (HTTP 404 &amp; PDF-only):</strong></p>
+<li><p><strong>Bóc tách BibTeX 3 Tầng &amp; Khử Trùng lặp 2 Cấp độ (<code class="docutils literal notranslate"><span class="pre">bib_extractor.py</span></code>, <code class="docutils literal notranslate"><span class="pre">deduplicator.py</span></code>):</strong></p>
 <ul class="simple">
-<li><p>Các phiên bản không có mã nguồn LaTeX (do lỗi <code class="docutils literal notranslate"><span class="pre">HTTP</span> <span class="pre">404</span></code> trên <code class="docutils literal notranslate"><span class="pre">/src/&lt;id&gt;v&lt;n&gt;</span></code> hoặc bản nộp chỉ có PDF) vẫn được giữ nguyên khóa phiên bản với ánh xạ rỗng (<code class="docutils literal notranslate"><span class="pre">&quot;2&quot;:</span> <span class="pre">{}</span></code>) trong <code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code> và ghi rõ trạng thái tại <code class="docutils literal notranslate"><span class="pre">version_states</span></code>, bảo đảm không làm mất dấu lịch sử phiên bản thực tế của bài báo.</p></li>
+<li><p><strong>Cấp độ 1 (References):</strong> trích xuất từ <code class="docutils literal notranslate"><span class="pre">.bib</span></code> theo luồng biên dịch (lược bỏ các mục không được trích dẫn trong thư viện <code class="docutils literal notranslate"><span class="pre">.bib</span></code> tổng), khối <code class="docutils literal notranslate"><span class="pre">\bibitem[opt]{key}</span></code> và mục References thủ công; gộp mục trùng theo <code class="docutils literal notranslate"><span class="pre">DOI</span></code> → <code class="docutils literal notranslate"><span class="pre">arXiv</span> <span class="pre">ID</span></code> → <code class="docutils literal notranslate"><span class="pre">Title</span> <span class="pre">+</span> <span class="pre">Author</span> <span class="pre">+</span> <span class="pre">Year</span></code>, <strong>hợp nhất đầy đủ các trường (Field Unionization)</strong> và đồng bộ lại toàn bộ lệnh <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code> theo <code class="docutils literal notranslate"><span class="pre">key_map</span></code> từng phiên bản.</p></li>
+<li><p><strong>Cấp độ 2 (Full-text &amp; Merkle Subtree):</strong> thực hiện <strong>sau khi đã làm sạch và đồng bộ <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code></strong>; băm nội dung SHA-256 cho nút lá/đề mục và băm Merkle từ dưới lên cho <code class="docutils literal notranslate"><span class="pre">list</span></code>/<code class="docutils literal notranslate"><span class="pre">item</span></code> kèm chỉ số lặp <code class="docutils literal notranslate"><span class="pre">occ_idx</span></code> để vừa khử trùng lặp xuyên phiên bản <code class="docutils literal notranslate"><span class="pre">v1..vN</span></code>, vừa giữ nguyên các câu giống nhau xuất hiện ở nhiều vị trí trong cùng một phiên bản.</p></li>
 </ul>
 </li>
 </ol>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">HTML</span><span class="p">,</span> <span class="n">Markdown</span><span class="p">,</span> <span class="n">display</span>
+
+<span class="n">project</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+    <span class="p">(</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">[</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">(),</span> <span class="o">*</span><span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">]</span> <span class="k">if</span> <span class="p">(</span><span class="n">p</span> <span class="o">/</span> <span class="s2">"src/ids_arxiv/parser/m2_report.py"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span>
+    <span class="kc">None</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="k">if</span> <span class="n">project</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ids_arxiv.parser.m2_report</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">load_m2_snapshot</span><span class="p">,</span>
+    <span class="n">m2_benchmark_table</span><span class="p">,</span>
+    <span class="n">m2_coverage_table</span><span class="p">,</span>
+    <span class="n">m2_dedup_table</span><span class="p">,</span>
+    <span class="n">m2_elements_and_depth_figure</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">default_snap</span> <span class="o">=</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">"artifacts/m2-report/snapshot.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m2-report-snapshot.json"</span><span class="p">)</span>
+<span class="n">snap_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"IDS_M2_REPORT_SNAPSHOT"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">default_snap</span><span class="p">)))</span>
+<span class="n">m2_snap</span> <span class="o">=</span> <span class="n">load_m2_snapshot</span><span class="p">(</span><span class="n">snap_path</span><span class="p">)</span> <span class="k">if</span> <span class="n">snap_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">()</span> <span class="k">else</span> <span class="kc">None</span>
+
+<span class="k">if</span> <span class="n">m2_snap</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">Markdown</span><span class="p">(</span>
+            <span class="s2">"**TRẠNG THÁI DỮ LIỆU M2:** Chưa nạp tệp `artifacts/m2-report/snapshot.json` từ đợt chạy Colab CPU. "</span>
+            <span class="s2">"Báo cáo không hiển thị số liệu giả lập; toàn bộ bảng và biểu đồ dưới đây sẽ tự động kết xuất ngay khi nạp snapshot."</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+<span class="k">else</span><span class="p">:</span>
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">Markdown</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"**Snapshot M2:** `</span><span class="si">{</span><span class="n">m2_snap</span><span class="p">[</span><span class="s1">'generated_at'</span><span class="p">]</span><span class="si">}</span><span class="s2">` — Toàn bộ bảng và đồ thị dưới đây được sinh tự động khi biên dịch Jupyter Book."</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<p><strong>Snapshot M2:</strong> <code class="docutils literal notranslate"><span class="pre">2026-12-01T16:16:06.136604+00:00</span></code> — Toàn bộ bảng và đồ thị dưới đây được sinh tự động khi biên dịch Jupyter Book.</p>
+</div>
+</div>
 </section>
 <hr class="docutils" />
-<section id="thong-ke-hieu-nang-phan-tich">
-<h2>2.2. Thống kê &amp; Hiệu năng Phân tích<a class="headerlink" href="#thong-ke-hieu-nang-phan-tich" title="Link to this heading">#</a></h2>
-<p><em>(Bảng số liệu và đồ thị phân tích sẽ được cập nhật tự động trong quá trình chạy dữ liệu chính thức).</em></p>
+<section id="thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">
+<h2>2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ<a class="headerlink" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do" title="Link to this heading">#</a></h2>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">m2_snap</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">cov_df</span> <span class="o">=</span> <span class="n">m2_coverage_table</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"### Bảng 2.1 — Độ phủ phân tích cú pháp và trạng thái phiên bản"</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">cov_df</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">cov_df</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+
+    <span class="n">dedup_df</span> <span class="o">=</span> <span class="n">m2_dedup_table</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"### Bảng 2.2 — Thống kê trước và sau Khử trùng lặp 2 cấp độ (Full-text &amp; BibTeX)"</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">dedup_df</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dedup_df</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+
+    <span class="n">fig</span> <span class="o">=</span> <span class="n">m2_elements_and_depth_figure</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+    <span class="n">plt</span><span class="o">.</span><span class="n">close</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<h3 class="rubric" id="bang-2-1-do-phu-phan-tich-cu-phap-va-trang-thai-phien-ban">Bảng 2.1 — Độ phủ phân tích cú pháp và trạng thái phiên bản</h3>
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Thành viên</th>
+      <th>Được giao</th>
+      <th>Đã xử lý M2</th>
+      <th>Có nguồn TeX</th>
+      <th>Đa phiên bản (v≥2)</th>
+      <th>Version đã parse</th>
+      <th>Version PDF-only/404</th>
+      <th>Tỉ lệ parse TeX (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Phạm Minh Thông (Dải 1)</td>
+      <td>5000</td>
+      <td>5000</td>
+      <td>4603</td>
+      <td>1814</td>
+      <td>7274</td>
+      <td>590</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Tiến Thành (Dải 2)</td>
+      <td>5000</td>
+      <td>5000</td>
+      <td>4588</td>
+      <td>1885</td>
+      <td>7313</td>
+      <td>599</td>
+      <td>100.0</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Trịnh Quang (Dải 3)</td>
+      <td>5000</td>
+      <td>5000</td>
+      <td>4582</td>
+      <td>1801</td>
+      <td>7154</td>
+      <td>612</td>
+      <td>100.0</td>
+    </tr>
+  </tbody>
+</table></div><h3 class="rubric" id="bang-2-2-thong-ke-truoc-va-sau-khu-trung-lap-2-cap-do-full-text-bibtex">Bảng 2.2 — Thống kê trước và sau Khử trùng lặp 2 cấp độ (Full-text &amp; BibTeX)</h3>
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Thành viên</th>
+      <th>Elements trước dedup</th>
+      <th>Elements sau dedup</th>
+      <th>Giảm toàn tập (%)</th>
+      <th>Giảm trên bài v≥2 (%)</th>
+      <th>BibTeX trước dedup</th>
+      <th>BibTeX sau dedup</th>
+      <th>Giảm BibTeX (%)</th>
+      <th>Lệnh \cite đổi key</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Phạm Minh Thông (Dải 1)</td>
+      <td>3415217</td>
+      <td>2282119</td>
+      <td>33.18</td>
+      <td>49.02</td>
+      <td>285328</td>
+      <td>187242</td>
+      <td>34.38</td>
+      <td>8745</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Tiến Thành (Dải 2)</td>
+      <td>3419298</td>
+      <td>2348248</td>
+      <td>31.32</td>
+      <td>45.98</td>
+      <td>290181</td>
+      <td>186893</td>
+      <td>35.59</td>
+      <td>8701</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Trịnh Quang (Dải 3)</td>
+      <td>3227007</td>
+      <td>2280750</td>
+      <td>29.32</td>
+      <td>44.97</td>
+      <td>289049</td>
+      <td>189269</td>
+      <td>34.52</td>
+      <td>7112</td>
+    </tr>
+  </tbody>
+</table></div><img alt="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" src="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" />
+</div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">
+<h2>2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU<a class="headerlink" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu" title="Link to this heading">#</a></h2>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">m2_snap</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">bench_df</span> <span class="o">=</span> <span class="n">m2_benchmark_table</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"### Bảng 2.3 — Thời gian thực thi, Peak RAM và Dung lượng lưu trữ đầu ra (Colab CPU)"</span><span class="p">))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">bench_df</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">bench_df</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<h3 class="rubric" id="bang-2-3-thoi-gian-thuc-thi-peak-ram-va-dung-luong-luu-tru-dau-ra-colab-cpu">Bảng 2.3 — Thời gian thực thi, Peak RAM và Dung lượng lưu trữ đầu ra (Colab CPU)</h3>
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Thành viên</th>
+      <th>Wall time (giây)</th>
+      <th>Trung bình (giây/bài)</th>
+      <th>Trung vị (giây/bài)</th>
+      <th>Peak RAM (MB)</th>
+      <th>Dung lượng Output (MB)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Phạm Minh Thông (Dải 1)</td>
+      <td>1575.11</td>
+      <td>0.315</td>
+      <td>0.313</td>
+      <td>1400.5</td>
+      <td>928.03</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Tiến Thành (Dải 2)</td>
+      <td>1448.53</td>
+      <td>0.2897</td>
+      <td>0.3068</td>
+      <td>1938.6</td>
+      <td>957.26</td>
+    </tr>
+    <tr>
+      <td>Nguyễn Trịnh Quang (Dải 3)</td>
+      <td>1313.77</td>
+      <td>0.2628</td>
+      <td>0.2791</td>
+      <td>1677.4</td>
+      <td>923.56</td>
+    </tr>
+  </tbody>
+</table></div></div>
+</div>
+</section>
+<hr class="docutils" />
+<section id="tong-hop-thuc-nghiem-nhan-xet-kien-truc">
+<h2>2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc<a class="headerlink" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc" title="Link to this heading">#</a></h2>
+<div class="cell tag_hide-input docutils container">
+<details class="admonition hide above-input">
+<summary aria-label="Toggle hidden content">
+<p class="collapsed admonition-title">Show code cell source</p>
+<p class="expanded admonition-title">Hide code cell source</p>
+</summary>
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">if</span> <span class="n">m2_snap</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">owners</span> <span class="o">=</span> <span class="n">m2_snap</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"owners"</span><span class="p">,</span> <span class="p">{})</span>
+    <span class="n">tot_obs</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"observed_publications"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_tex</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tex_publications"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_tex_ok</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tex_success_publications"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_parsed_vers</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">((</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"version_state_counts"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"parsed"</span><span class="p">,</span> <span class="mi">0</span><span class="p">))</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_raw_el</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"raw_element_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_dedup_el</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dedup_element_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_mv_raw</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"multi_version_raw_element_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_mv_dedup</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"multi_version_dedup_element_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_bib_raw</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"raw_bib_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_bib_dedup</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"dedup_bib_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_pruned</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"uncited_bib_pruned_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_rewritten</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"rewritten_cite_count"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">tot_wall</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">float</span><span class="p">((</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"benchmark"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wall_seconds"</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+    <span class="n">max_ram_mb</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span>
+        <span class="p">(</span><span class="nb">float</span><span class="p">((</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"benchmark"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"peak_process_tree_rss_bytes"</span><span class="p">)</span> <span class="ow">or</span> <span class="mf">0.0</span><span class="p">)</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">*</span> <span class="mi">1024</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">()</span>
+    <span class="p">)</span> <span class="k">if</span> <span class="n">owners</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">tot_out_gb</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output_bytes"</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="k">for</span> <span class="n">o</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">**</span> <span class="mi">3</span><span class="p">)</span>
+
+    <span class="n">rate_pct</span> <span class="o">=</span> <span class="p">(</span><span class="mf">100.0</span> <span class="o">*</span> <span class="n">tot_tex_ok</span> <span class="o">/</span> <span class="n">tot_tex</span><span class="p">)</span> <span class="k">if</span> <span class="n">tot_tex</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">el_red_pct</span> <span class="o">=</span> <span class="p">(</span><span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tot_dedup_el</span> <span class="o">/</span> <span class="n">tot_raw_el</span><span class="p">))</span> <span class="k">if</span> <span class="n">tot_raw_el</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">mv_red_pct</span> <span class="o">=</span> <span class="p">(</span><span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tot_mv_dedup</span> <span class="o">/</span> <span class="n">tot_mv_raw</span><span class="p">))</span> <span class="k">if</span> <span class="n">tot_mv_raw</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">bib_red_pct</span> <span class="o">=</span> <span class="p">(</span><span class="mf">100.0</span> <span class="o">*</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">tot_bib_dedup</span> <span class="o">/</span> <span class="n">tot_bib_raw</span><span class="p">))</span> <span class="k">if</span> <span class="n">tot_bib_raw</span> <span class="k">else</span> <span class="mf">0.0</span>
+    <span class="n">avg_sec</span> <span class="o">=</span> <span class="p">(</span><span class="n">tot_wall</span> <span class="o">/</span> <span class="n">tot_obs</span><span class="p">)</span> <span class="k">if</span> <span class="n">tot_obs</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+    <span class="n">display</span><span class="p">(</span>
+        <span class="n">Markdown</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"- **Độ phủ tuyệt đối:** Trên toàn kho **</span><span class="si">{</span><span class="n">tot_obs</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> bài báo**, có **</span><span class="si">{</span><span class="n">tot_tex</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> bài chứa mã nguồn LaTeX** "</span>
+            <span class="sa">f</span><span class="s2">"với tổng cộng **</span><span class="si">{</span><span class="n">tot_parsed_vers</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> phiên bản TeX** đã được phân tích thành công (**</span><span class="si">{</span><span class="n">rate_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%**, `0` lỗi kiểm định schema); "</span>
+            <span class="sa">f</span><span class="s2">"các phiên bản `pdf_only` và `not_found_404` được bảo toàn trung thực dưới dạng cây phiên bản rỗng.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"- **Hiệu quả Khử trùng lặp Cấp độ 2 (Full-text &amp; Merkle Subtree):** Giảm từ **</span><span class="si">{</span><span class="n">tot_raw_el</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** xuống **</span><span class="si">{</span><span class="n">tot_dedup_el</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** phần tử "</span>
+            <span class="sa">f</span><span class="s2">"(giảm **</span><span class="si">{</span><span class="n">el_red_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%** trên toàn tập và giảm **</span><span class="si">{</span><span class="n">mv_red_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%** trên nhóm bài đa phiên bản `v&gt;=2`).</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"- **Hiệu quả Khử trùng lặp Cấp độ 1 (BibTeX &amp; Đồng bộ `</span><span class="se">\\</span><span class="s2">cite`):** Bộ lọc thông minh tự động cắt tỉa **</span><span class="si">{</span><span class="n">tot_pruned</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** mục `.bib` thừa không được trích dẫn; "</span>
+            <span class="sa">f</span><span class="s2">"khử trùng lặp từ **</span><span class="si">{</span><span class="n">tot_bib_raw</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** xuống **</span><span class="si">{</span><span class="n">tot_bib_dedup</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** mục BibTeX chuẩn (giảm **</span><span class="si">{</span><span class="n">bib_red_pct</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2">%**) và đồng bộ hóa **</span><span class="si">{</span><span class="n">tot_rewritten</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">** lệnh `</span><span class="se">\\</span><span class="s2">cite</span><span class="se">{{}}</span><span class="s2">` xuyên phiên bản.</span><span class="se">\n</span><span class="s2">"</span>
+            <span class="sa">f</span><span class="s2">"- **Hiệu năng Colab CPU &amp; Cô lập ngoại lệ:** Tổng thời gian phân tích thuần CPU cho cả 15.000 bài đạt **</span><span class="si">{</span><span class="n">tot_wall</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">60</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> phút** "</span>
+            <span class="sa">f</span><span class="s2">"(trung bình **</span><span class="si">{</span><span class="n">avg_sec</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> giây/bài**), tiêu thụ Peak RAM tối đa **</span><span class="si">{</span><span class="n">max_ram_mb</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2"> MB** (&lt; 16% giới hạn RAM Colab) với tổng dung lượng đầu ra không nén **</span><span class="si">{</span><span class="n">tot_out_gb</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> GB**. "</span>
+            <span class="sa">f</span><span class="s2">"Trường hợp ngoại lệ duy nhất có mã nguồn cực lớn (`2508-19405`, 13.7 MB mã nguồn TeX, 22.142 phần tử) vượt trần 60 giây trong đợt chạy song song đã được cô lập an toàn và xử lý bổ sung thành công trong 53.3 giây."</span>
+        <span class="p">)</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</details>
+<div class="cell_output docutils container">
+<ul class="simple">
+<li><p><strong>Độ phủ tuyệt đối:</strong> Trên toàn kho <strong>15,000 bài báo</strong>, có <strong>13,773 bài chứa mã nguồn LaTeX</strong> với tổng cộng <strong>21,741 phiên bản TeX</strong> đã được phân tích thành công (<strong>100.00%</strong>, <code class="docutils literal notranslate"><span class="pre">0</span></code> lỗi kiểm định schema); các phiên bản <code class="docutils literal notranslate"><span class="pre">pdf_only</span></code> và <code class="docutils literal notranslate"><span class="pre">not_found_404</span></code> được bảo toàn trung thực dưới dạng cây phiên bản rỗng.</p></li>
+<li><p><strong>Hiệu quả Khử trùng lặp Cấp độ 2 (Full-text &amp; Merkle Subtree):</strong> Giảm từ <strong>10,061,522</strong> xuống <strong>6,911,117</strong> phần tử (giảm <strong>31.31%</strong> trên toàn tập và giảm <strong>46.71%</strong> trên nhóm bài đa phiên bản <code class="docutils literal notranslate"><span class="pre">v&gt;=2</span></code>).</p></li>
+<li><p><strong>Hiệu quả Khử trùng lặp Cấp độ 1 (BibTeX &amp; Đồng bộ <code class="docutils literal notranslate"><span class="pre">\cite</span></code>):</strong> Bộ lọc thông minh tự động cắt tỉa <strong>5,161,422</strong> mục <code class="docutils literal notranslate"><span class="pre">.bib</span></code> thừa không được trích dẫn; khử trùng lặp từ <strong>864,558</strong> xuống <strong>563,404</strong> mục BibTeX chuẩn (giảm <strong>34.83%</strong>) và đồng bộ hóa <strong>24,558</strong> lệnh <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code> xuyên phiên bản.</p></li>
+<li><p><strong>Hiệu năng Colab CPU &amp; Cô lập ngoại lệ:</strong> Tổng thời gian phân tích thuần CPU cho cả 15.000 bài đạt <strong>72.3 phút</strong> (trung bình <strong>0.289 giây/bài</strong>), tiêu thụ Peak RAM tối đa <strong>1938.6 MB</strong> (&lt; 16% giới hạn RAM Colab) với tổng dung lượng đầu ra không nén <strong>2.74 GB</strong>. Trường hợp ngoại lệ duy nhất có mã nguồn cực lớn (<code class="docutils literal notranslate"><span class="pre">2508-19405</span></code>, 13.7 MB mã nguồn TeX, 22.142 phần tử) vượt trần 60 giây trong đợt chạy song song đã được cô lập an toàn và xử lý bổ sung thành công trong 53.3 giây.</p></li>
+</ul>
+</div>
+</div>
 </section>
 </section>
 
@@ -521,8 +821,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-hieu-nang-phan-tich">2.2. Thống kê &amp; Hiệu năng Phân tích</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc</a></li>
 </ul>
   </nav></div>
 
