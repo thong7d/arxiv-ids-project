@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
 
 from ..discovery import MemberRange, load_members, to_arxiv_id, to_dir_id
 from ..exporter import _infer_element_kind, _parse_simple_bibtex
@@ -255,14 +255,59 @@ def load_citation_contexts(proc_paper_dir: Path) -> Dict[str, CitationContext]:
     return _compute_contexts_from_hierarchy(proc_paper_dir / "hierarchy.json")
 
 
-def _find_paper_dir(base_dir: Path, arxiv_id: str) -> Optional[Path]:
-    cand = base_dir / to_dir_id(arxiv_id)
+DirOrByStudent = Union[Path, Dict[str, Path]]
+
+
+def _find_paper_dir(
+    base_dir: DirOrByStudent,
+    arxiv_id: str,
+    owner: Optional[str] = None,
+) -> Optional[Path]:
+    root = base_dir.get(owner) if isinstance(base_dir, dict) and owner is not None else (
+        None if isinstance(base_dir, dict) else base_dir
+    )
+    if root is None:
+        return None
+    cand = root / to_dir_id(arxiv_id)
     if cand.is_dir():
         return cand
-    cand2 = base_dir / arxiv_id
+    cand2 = root / arxiv_id
     if cand2.is_dir():
         return cand2
     return None
+
+
+def _iter_processed_entries(
+    processed_dir: DirOrByStudent,
+    members: List[MemberRange],
+) -> Iterable[Tuple[str, str, Path]]:
+    """Yield (arxiv_id, owner_student_id, proc_paper_dir) from flat Path or per-student dict."""
+    if isinstance(processed_dir, dict):
+        member_by_id = {m.student_id: m for m in members}
+        for owner in sorted(processed_dir):
+            if owner not in member_by_id:
+                continue
+            member = member_by_id[owner]
+            root = processed_dir[owner]
+            if not root.is_dir():
+                continue
+            for entry in sorted(root.iterdir(), key=lambda p: p.name):
+                if not entry.is_dir():
+                    continue
+                aid = to_arxiv_id(entry.name)
+                if member.contains(aid):
+                    yield aid, owner, entry
+        return
+
+    if not processed_dir.is_dir():
+        return
+    for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
+        if not entry.is_dir():
+            continue
+        aid = to_arxiv_id(entry.name)
+        owner = _owner_for_id(aid, members)
+        if owner is not None:
+            yield aid, owner, entry
 
 
 def _owner_for_id(arxiv_id: str, members: List[MemberRange]) -> Optional[str]:
@@ -273,8 +318,8 @@ def _owner_for_id(arxiv_id: str, members: List[MemberRange]) -> Optional[str]:
 
 
 def iter_matching_papers(
-    raw_dir: Path,
-    processed_dir: Path,
+    raw_dir: DirOrByStudent,
+    processed_dir: DirOrByStudent,
     members_config: Path = Path("configs/members.csv"),
     student_id: Optional[str] = None,
     allowed_arxiv_ids: Optional[set[str]] = None,
@@ -286,21 +331,11 @@ def iter_matching_papers(
         if not members:
             raise ValueError(f"Unknown student_id: {student_id}")
 
-    if not processed_dir.is_dir():
-        return
-
-    for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
-        if not entry.is_dir():
-            continue
-        aid = to_arxiv_id(entry.name)
+    for aid, owner, entry in _iter_processed_entries(processed_dir, members):
         if allowed_arxiv_ids is not None and aid not in allowed_arxiv_ids:
             continue
-        owner = _owner_for_id(aid, members)
-        if owner is None:
-            continue
-
         bib_entries = load_bibtex_entries(entry)
-        raw_paper_dir = _find_paper_dir(raw_dir, aid)
+        raw_paper_dir = _find_paper_dir(raw_dir, aid, owner=owner)
         references = load_references(raw_paper_dir) if raw_paper_dir is not None else []
         contexts = load_citation_contexts(entry)
         yield PaperMatchingData(

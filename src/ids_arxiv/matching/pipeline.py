@@ -13,7 +13,7 @@ import yaml
 
 from ..schemas.parquet import PREDICTIONS_ARROW_SCHEMA
 from ..storage import atomic_json
-from .data_loader import PaperMatchingData, iter_matching_papers
+from .data_loader import DirOrByStudent, PaperMatchingData, iter_matching_papers
 from .evaluation import (
     analyze_errors,
     compute_mrr_at_k,
@@ -103,8 +103,8 @@ def write_predictions_parquet(predictions_df: pd.DataFrame, output_path: Path) -
 
 
 def run_export_manual_stage(
-    raw_dir: Path,
-    processed_dir: Path,
+    raw_dir: DirOrByStudent,
+    processed_dir: DirOrByStudent,
     output_dir: Path,
     student_id: str,
     members_config: Path = Path("configs/members.csv"),
@@ -122,26 +122,24 @@ def run_export_manual_stage(
     """
     import random
 
-    from ..discovery import load_members, to_arxiv_id
-    from .data_loader import _find_paper_dir, load_bibtex_entries, load_references
+    from ..discovery import load_members
+    from .data_loader import (
+        _find_paper_dir,
+        _iter_processed_entries,
+        load_bibtex_entries,
+        load_references,
+    )
 
-    members = load_members(members_config)
-    member = next((m for m in members if m.student_id == str(student_id)), None)
-    if member is None:
+    members = [m for m in load_members(members_config) if m.student_id == str(student_id)]
+    if not members:
         raise ValueError(f"Unknown student_id: {student_id}")
 
     # 1. Fast scan on local SSD processed_dir (no Drive FUSE reads yet)
     ssd_candidates: List[tuple[str, Path, list]] = []
-    if processed_dir.is_dir():
-        for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
-            if not entry.is_dir():
-                continue
-            aid = to_arxiv_id(entry.name)
-            if not member.contains(aid):
-                continue
-            bibs = load_bibtex_entries(entry)
-            if len(bibs) >= min_entries_per_paper:
-                ssd_candidates.append((aid, entry, bibs))
+    for aid, _owner, entry in _iter_processed_entries(processed_dir, members):
+        bibs = load_bibtex_entries(entry)
+        if len(bibs) >= min_entries_per_paper:
+            ssd_candidates.append((aid, entry, bibs))
 
     rng = random.Random(random_state)
     rng.shuffle(ssd_candidates)
@@ -150,7 +148,7 @@ def run_export_manual_stage(
     selected_papers: List[PaperMatchingData] = []
     fallback_papers: List[PaperMatchingData] = []
     for aid, _proc_pdir, bibs in ssd_candidates:
-        raw_pdir = _find_paper_dir(raw_dir, aid)
+        raw_pdir = _find_paper_dir(raw_dir, aid, owner=str(student_id))
         refs = load_references(raw_pdir) if raw_pdir is not None else []
         pdata = PaperMatchingData(
             arxiv_id=aid,
@@ -185,8 +183,8 @@ def run_export_manual_stage(
 
 
 def run_labeling_stage(
-    raw_dir: Path,
-    processed_dir: Path,
+    raw_dir: DirOrByStudent,
+    processed_dir: DirOrByStudent,
     manual_files: Sequence[Path],
     output_dir: Path,
     members_config: Path = Path("configs/members.csv"),
@@ -201,13 +199,18 @@ def run_labeling_stage(
 
     Optimized for Google Colab Drive FUSE: scans processed_dir (SSD) first, then only reads
     raw_dir/references.json from Drive for manual papers + shuffled auto candidates (~550 reads
-    instead of 5,000).
+    per student instead of 5,000). Supports both single Path and per-student Dict[str, Path].
     """
     import math
     import random
 
     from ..discovery import load_members, to_arxiv_id
-    from .data_loader import _find_paper_dir, _owner_for_id, load_bibtex_entries, load_references
+    from .data_loader import (
+        _find_paper_dir,
+        _iter_processed_entries,
+        load_bibtex_entries,
+        load_references,
+    )
 
     output_dir.mkdir(parents=True, exist_ok=True)
     members = load_members(members_config)
@@ -228,23 +231,16 @@ def run_labeling_stage(
                 to_arxiv_id(str(v).strip()) for v in df_tmp["arxiv_id"].dropna().tolist() if str(v).strip()
             )
 
-    # 2. Fast SSD scan of processed_dir to collect all paper IDs & BibTeX counts
+    # 2. Fast SSD scan of processed_dir to collect all paper IDs per owner
     ssd_by_owner: Dict[str, List[tuple[str, Path]]] = {}
     proc_lookup: Dict[str, tuple[str, Path]] = {}
-    if processed_dir.is_dir():
-        for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
-            if not entry.is_dir():
-                continue
-            aid = to_arxiv_id(entry.name)
-            owner = _owner_for_id(aid, members)
-            if owner is None:
-                continue
-            ssd_by_owner.setdefault(owner, []).append((aid, entry))
-            proc_lookup[aid] = (owner, entry)
+    for aid, owner, entry in _iter_processed_entries(processed_dir, members):
+        ssd_by_owner.setdefault(owner, []).append((aid, entry))
+        proc_lookup[aid] = (owner, entry)
 
     def _load_one(aid: str, owner: str, pdir: Path) -> PaperMatchingData:
         bibs = load_bibtex_entries(pdir)
-        rdir = _find_paper_dir(raw_dir, aid)
+        rdir = _find_paper_dir(raw_dir, aid, owner=owner)
         refs = load_references(rdir) if rdir is not None else []
         return PaperMatchingData(
             arxiv_id=aid,
@@ -277,7 +273,6 @@ def run_labeling_stage(
             min(min_auto_papers_per_student, total_rem),
             math.ceil(total_rem * auto_ratio),
         )
-        # Read a deterministic shuffled slice with a 25% buffer for papers with no BibTeX / ambiguity
         seed_owner = random_state + int(owner) if owner.isdigit() else random_state
         rng = random.Random(seed_owner)
         shuffled = list(remaining)
@@ -291,7 +286,7 @@ def run_labeling_stage(
             bibs = load_bibtex_entries(pdir)
             if not bibs:
                 continue
-            rdir = _find_paper_dir(raw_dir, aid)
+            rdir = _find_paper_dir(raw_dir, aid, owner=owner)
             refs = load_references(rdir) if rdir is not None else []
             auto_candidate_papers.append(
                 PaperMatchingData(
@@ -318,7 +313,6 @@ def run_labeling_stage(
         title_sim_threshold=title_sim_threshold,
         random_state=random_state,
     )
-    # Record true full remaining denominator per student in audit
     for owner, rem_list in ssd_by_owner.items():
         if owner in auto_audit.get("by_student", {}):
             auto_audit["by_student"][owner]["total_corpus_remaining_non_manual"] = len(
@@ -348,8 +342,8 @@ def run_labeling_stage(
 
 
 def run_training_stage(
-    raw_dir: Path,
-    processed_dir: Path,
+    raw_dir: DirOrByStudent,
+    processed_dir: DirOrByStudent,
     labels_path: Path,
     output_dir: Path,
     config_path: Optional[Path] = None,
