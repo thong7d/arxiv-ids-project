@@ -110,24 +110,75 @@ def run_export_manual_stage(
     members_config: Path = Path("configs/members.csv"),
     num_papers: int = 6,
     min_entries_per_paper: int = 20,
+    min_refs_per_paper: int = 5,
     random_state: int = 42,
     export_excel: bool = True,
 ) -> Dict[str, Any]:
-    """Export manual labeling CSV/Excel templates for a student."""
-    papers = list(
-        iter_matching_papers(
-            raw_dir=raw_dir,
-            processed_dir=processed_dir,
-            members_config=members_config,
-            student_id=student_id,
+    """Export manual labeling CSV/Excel templates for a student.
+
+    Fast SSD-first selection: scans processed_dir (SSD) for papers with >= min_entries_per_paper
+    first, shuffles deterministically, and ONLY reads raw_dir/references.json from Google Drive
+    for candidate papers until `num_papers` are collected (~3 seconds instead of 5,000 Drive RPCs).
+    """
+    import random
+
+    from ..discovery import load_members, to_arxiv_id
+    from .data_loader import _find_paper_dir, load_bibtex_entries, load_references
+
+    members = load_members(members_config)
+    member = next((m for m in members if m.student_id == str(student_id)), None)
+    if member is None:
+        raise ValueError(f"Unknown student_id: {student_id}")
+
+    # 1. Fast scan on local SSD processed_dir (no Drive FUSE reads yet)
+    ssd_candidates: List[tuple[str, Path, list]] = []
+    if processed_dir.is_dir():
+        for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
+            if not entry.is_dir():
+                continue
+            aid = to_arxiv_id(entry.name)
+            if not member.contains(aid):
+                continue
+            bibs = load_bibtex_entries(entry)
+            if len(bibs) >= min_entries_per_paper:
+                ssd_candidates.append((aid, entry, bibs))
+
+    rng = random.Random(random_state)
+    rng.shuffle(ssd_candidates)
+
+    # 2. Only read references.json from raw_dir (Drive) for shuffled candidates until we have enough
+    selected_papers: List[PaperMatchingData] = []
+    fallback_papers: List[PaperMatchingData] = []
+    for aid, _proc_pdir, bibs in ssd_candidates:
+        raw_pdir = _find_paper_dir(raw_dir, aid)
+        refs = load_references(raw_pdir) if raw_pdir is not None else []
+        pdata = PaperMatchingData(
+            arxiv_id=aid,
+            owner_student_id=str(student_id),
+            bib_entries=bibs,
+            references=refs,
+            citation_contexts={},
         )
-    )
+        if len(refs) >= min_refs_per_paper:
+            selected_papers.append(pdata)
+            if len(selected_papers) >= num_papers:
+                break
+        elif len(fallback_papers) < num_papers:
+            fallback_papers.append(pdata)
+
+    if len(selected_papers) < num_papers:
+        for p in fallback_papers:
+            if len(selected_papers) >= num_papers:
+                break
+            selected_papers.append(p)
+
     return export_manual_labeling_template(
-        papers=papers,
+        papers=selected_papers,
         output_dir=output_dir,
         student_id=student_id,
         num_papers=num_papers,
         min_entries_per_paper=min_entries_per_paper,
+        min_refs_per_paper=min_refs_per_paper,
         random_state=random_state,
         export_excel=export_excel,
     )
@@ -146,17 +197,69 @@ def run_labeling_stage(
     strict_manual_counts: bool = False,
     random_state: int = 42,
 ) -> Dict[str, Any]:
-    """Load manual labels, run high-precision auto-labeling, and build publication splits."""
+    """Load manual labels, run high-precision auto-labeling, and build publication splits.
+
+    Optimized for Google Colab Drive FUSE: scans processed_dir (SSD) first, then only reads
+    raw_dir/references.json from Drive for manual papers + shuffled auto candidates (~550 reads
+    instead of 5,000).
+    """
+    import math
+    import random
+
+    from ..discovery import load_members, to_arxiv_id
+    from .data_loader import _find_paper_dir, _owner_for_id, load_bibtex_entries, load_references
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    papers = list(
-        iter_matching_papers(
-            raw_dir=raw_dir,
-            processed_dir=processed_dir,
-            members_config=members_config,
-            student_id=student_id,
+    members = load_members(members_config)
+    if student_id is not None:
+        members = [m for m in members if m.student_id == str(student_id)]
+        if not members:
+            raise ValueError(f"Unknown student_id: {student_id}")
+
+    # 1. Read manual label files first to know which manual arxiv_ids need Drive lookup
+    manual_ids_raw: set[str] = set()
+    for mf in manual_files:
+        if mf.suffix.lower() in {".xlsx", ".xls"}:
+            df_tmp = pd.read_excel(mf, sheet_name=0, dtype=str)
+        else:
+            df_tmp = pd.read_csv(mf, dtype=str, encoding="utf-8-sig")
+        if "arxiv_id" in df_tmp.columns:
+            manual_ids_raw.update(
+                to_arxiv_id(str(v).strip()) for v in df_tmp["arxiv_id"].dropna().tolist() if str(v).strip()
+            )
+
+    # 2. Fast SSD scan of processed_dir to collect all paper IDs & BibTeX counts
+    ssd_by_owner: Dict[str, List[tuple[str, Path]]] = {}
+    proc_lookup: Dict[str, tuple[str, Path]] = {}
+    if processed_dir.is_dir():
+        for entry in sorted(processed_dir.iterdir(), key=lambda p: p.name):
+            if not entry.is_dir():
+                continue
+            aid = to_arxiv_id(entry.name)
+            owner = _owner_for_id(aid, members)
+            if owner is None:
+                continue
+            ssd_by_owner.setdefault(owner, []).append((aid, entry))
+            proc_lookup[aid] = (owner, entry)
+
+    def _load_one(aid: str, owner: str, pdir: Path) -> PaperMatchingData:
+        bibs = load_bibtex_entries(pdir)
+        rdir = _find_paper_dir(raw_dir, aid)
+        refs = load_references(rdir) if rdir is not None else []
+        return PaperMatchingData(
+            arxiv_id=aid,
+            owner_student_id=owner,
+            bib_entries=bibs,
+            references=refs,
+            citation_contexts={},
         )
-    )
-    papers_by_id = {p.arxiv_id: p for p in papers}
+
+    # 3. Load manual papers from Drive & validate manual labels
+    papers_by_id: Dict[str, PaperMatchingData] = {}
+    for aid in sorted(manual_ids_raw):
+        if aid in proc_lookup:
+            owner, pdir = proc_lookup[aid]
+            papers_by_id[aid] = _load_one(aid, owner, pdir)
 
     manual_df = load_manual_labels(
         manual_paths=manual_files,
@@ -165,14 +268,62 @@ def run_labeling_stage(
     )
     manual_ids = set(manual_df["arxiv_id"].astype(str).unique())
 
+    # 4. Select auto candidate pool per student: read Drive only for shuffled subset (with buffer)
+    auto_candidate_papers: List[PaperMatchingData] = []
+    for owner in sorted(ssd_by_owner):
+        remaining = [(aid, pdir) for aid, pdir in ssd_by_owner[owner] if aid not in manual_ids]
+        total_rem = len(remaining)
+        target_count = max(
+            min(min_auto_papers_per_student, total_rem),
+            math.ceil(total_rem * auto_ratio),
+        )
+        # Read a deterministic shuffled slice with a 25% buffer for papers with no BibTeX / ambiguity
+        seed_owner = random_state + int(owner) if owner.isdigit() else random_state
+        rng = random.Random(seed_owner)
+        shuffled = list(remaining)
+        rng.shuffle(shuffled)
+        buffer_limit = min(total_rem, max(target_count + 100, int(target_count * 1.25)))
+
+        loaded_for_owner = 0
+        for aid, pdir in shuffled:
+            if loaded_for_owner >= buffer_limit:
+                break
+            bibs = load_bibtex_entries(pdir)
+            if not bibs:
+                continue
+            rdir = _find_paper_dir(raw_dir, aid)
+            refs = load_references(rdir) if rdir is not None else []
+            auto_candidate_papers.append(
+                PaperMatchingData(
+                    arxiv_id=aid,
+                    owner_student_id=owner,
+                    bib_entries=bibs,
+                    references=refs,
+                    citation_contexts={},
+                )
+            )
+            loaded_for_owner += 1
+            if loaded_for_owner % 100 == 0:
+                print(
+                    f"[LABEL] Student {owner}: loaded {loaded_for_owner}/{buffer_limit} "
+                    f"candidate papers from Drive (target auto={target_count})...",
+                    flush=True,
+                )
+
     auto_df, auto_audit = generate_auto_labels(
-        papers=papers,
+        papers=auto_candidate_papers,
         manual_arxiv_ids=manual_ids,
         auto_ratio=auto_ratio,
         min_auto_papers_per_student=min_auto_papers_per_student,
         title_sim_threshold=title_sim_threshold,
         random_state=random_state,
     )
+    # Record true full remaining denominator per student in audit
+    for owner, rem_list in ssd_by_owner.items():
+        if owner in auto_audit.get("by_student", {}):
+            auto_audit["by_student"][owner]["total_corpus_remaining_non_manual"] = len(
+                [1 for aid, _ in rem_list if aid not in manual_ids]
+            )
 
     combined = pd.concat([manual_df, auto_df], ignore_index=True)
     split_df, split_manifest = build_publication_splits(combined, random_state=random_state)
