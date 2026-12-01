@@ -239,6 +239,14 @@ def validate_parquet_tables(
                     if not field.nullable and col.null_count > 0:
                         errors.append(f"Column '{field.name}' contains {col.null_count} nulls but is non-null")
 
+            if table_name == "predictions" and table.num_rows > 0:
+                valid_partitions = {"train", "valid", "test"}
+                bad_parts = {
+                    str(p) for p in table["partition"].to_pylist() if str(p) not in valid_partitions
+                }
+                if bad_parts:
+                    errors.append(f"Invalid partition values in predictions: {sorted(bad_parts)}")
+
             results["table_checks"][table_name] = {
                 "valid": len(errors) == 0,
                 "row_count": table.num_rows,
@@ -257,22 +265,30 @@ def validate_parquet_tables(
             members = load_members(members_config)
             member = next((m for m in members if m.student_id == student_id), None)
             if member:
-                data_papers_path = export_dir / "data" / "papers"
-                papers_table_path = export_dir / "papers"
-                if data_papers_path.is_dir() and list(data_papers_path.glob("*.parquet")):
-                    p_file = sorted(data_papers_path.glob("*.parquet"))[0]
-                elif papers_table_path.is_dir():
-                    p_file = sorted(papers_table_path.glob("*.parquet"))[0]
-                else:
-                    p_file = export_dir / "papers.parquet"
-                t_papers = pq.read_table(p_file)
-                arxiv_ids = t_papers["arxiv_id"].to_pylist()
-                out_of_range = [aid for aid in arxiv_ids if not member.contains(aid)]
-                if out_of_range:
-                    results["valid"] = False
-                    results["range_isolation_error"] = (
-                        f"Found {len(out_of_range)} papers outside student {student_id}'s assigned range: {out_of_range[:5]}"
-                    )
+                for check_table in ("papers", "predictions"):
+                    data_t_path = export_dir / "data" / check_table
+                    flat_t_path = export_dir / check_table
+                    if data_t_path.is_dir() and list(data_t_path.glob("*.parquet")):
+                        p_files = sorted(data_t_path.glob("*.parquet"))
+                    elif flat_t_path.is_dir() and list(flat_t_path.glob("*.parquet")):
+                        p_files = sorted(flat_t_path.glob("*.parquet"))
+                    elif (export_dir / f"{check_table}.parquet").exists():
+                        p_files = [export_dir / f"{check_table}.parquet"]
+                    else:
+                        continue
+                    for p_file in p_files:
+                        t_tbl = pq.read_table(p_file, columns=["arxiv_id"])
+                        arxiv_ids = t_tbl["arxiv_id"].to_pylist()
+                        out_of_range = [aid for aid in arxiv_ids if not member.contains(aid)]
+                        if out_of_range:
+                            results["valid"] = False
+                            results["range_isolation_error"] = (
+                                f"Found {len(out_of_range)} rows in '{check_table}' outside student "
+                                f"{student_id}'s assigned range: {out_of_range[:5]}"
+                            )
+                            break
+                    if not results["valid"]:
+                        break
         except Exception as e:
             results["valid"] = False
             results["range_isolation_error"] = str(e)

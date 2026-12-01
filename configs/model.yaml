@@ -1,0 +1,33 @@
+# Milestone 3 — Reference Matching Pipeline Configuration (Group 13 - HCMUS)
+# Traditional CPU Machine Learning only (no LLMs or pretrained transformers).
+
+random_state: 42
+
+manual_labeling:
+  num_papers_per_student: 6
+  min_papers_per_student: 5
+  min_entries_per_paper: 20
+  min_entries_per_student: 100
+
+auto_labeling:
+  auto_ratio: 0.10
+  min_auto_papers_per_student: 500
+  title_sim_threshold: 0.95
+
+features:
+  max_word_features: 20000
+  max_char_features: 30000
+
+models:
+  logistic_regression:
+    C: 1.0
+    max_iter: 1000
+  random_forest:
+    n_estimators: 200
+    max_depth: 14
+    min_samples_leaf: 5
+  hist_gradient_boosting:
+    max_iter: 200
+    max_depth: 8
+    learning_rate: 0.05
+    l2_regularization: 1.0

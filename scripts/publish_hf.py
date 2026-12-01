@@ -227,13 +227,23 @@ def main() -> int:
             / "processed"
             / args.student_id
         )
+    default_pred = (
+        args.drive_root
+        / "m1-team-v4"
+        / args.student_id
+        / "main"
+        / "m3"
+        / args.student_id
+        / f"predictions_{args.student_id}.parquet"
+    )
+    pred_path = args.predictions or (default_pred if default_pred.is_file() else None)
     stage = args.work_dir / f"dataset-{args.student_id}"
     summary = export_student_dataset(
         student_id=args.student_id,
         raw_dir=raw_dir,
         output_dir=stage,
         processed_dir=proc_dir if proc_dir.is_dir() else None,
-        predictions_path=args.predictions,
+        predictions_path=pred_path,
         members_config=project_root / "configs" / "members.csv",
     )
     validation = validate_parquet_tables(
