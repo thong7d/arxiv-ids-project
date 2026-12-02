@@ -319,15 +319,116 @@ def parse(
 
 @app.command()
 def label(
+    mode: str = typer.Option(
+        "build-dataset",
+        "--mode",
+        help="Mode: 'export-manual' (create CSV/XLSX template) or 'build-dataset' (merge manual + auto + split).",
+    ),
+    raw_dir: Path = typer.Option(
+        Path("data/raw"),
+        "--raw-dir",
+        help="Input raw M1 corpus directory (contains references.json).",
+    ),
     input_dir: Path = typer.Option(
         Path("data/processed"),
         "--input",
         "-i",
-        help="Input processed corpus directory.",
+        help="Input processed M2 corpus directory (contains bibtex_entries.json / refs.bib / hierarchy.json).",
     ),
+    output_dir: Path = typer.Option(
+        Path("data/m3/labels"),
+        "--output",
+        "-o",
+        help="Output directory for manual templates or labeled split artifacts.",
+    ),
+    manual_file: Optional[list[Path]] = typer.Option(
+        None,
+        "--manual-file",
+        "-m",
+        help="Path(s) to filled manual label CSV/XLSX file(s) (required for build-dataset).",
+    ),
+    student_id: Optional[str] = typer.Option(
+        None,
+        "--student-id",
+        help="Student ID (required for export-manual; optional filter for build-dataset).",
+    ),
+    config: Path = typer.Option(
+        Path("configs/members.csv"),
+        "--config",
+        help="Path to members.csv config.",
+    ),
+    num_papers: int = typer.Option(
+        6,
+        "--num-papers",
+        help="Number of candidate papers to export in export-manual mode (default 6 = 5 + 1 backup).",
+    ),
+    min_entries: int = typer.Option(
+        20,
+        "--min-entries",
+        help="Minimum BibTeX entries per paper when selecting manual candidates.",
+    ),
+    auto_ratio: float = typer.Option(
+        0.10,
+        "--auto-ratio",
+        help="Minimum fraction of remaining non-manual papers for auto-labeling.",
+    ),
+    min_auto_papers: int = typer.Option(
+        500,
+        "--min-auto-papers",
+        help="Target minimum automatic publications per student.",
+    ),
+    strict_manual: bool = typer.Option(
+        False,
+        "--strict-manual",
+        help="Enforce strict spec minimums (>=5 manual papers, >=20 entries/paper, >=100 entries/student).",
+    ),
+    seed: int = typer.Option(42, "--seed", help="Random seed for deterministic selection and splits."),
 ):
-    """Generate ground truth labels (Milestone 3)."""
-    console.print("[bold cyan]Label command placeholder (Phase 5 implementation)[/bold cyan]")
+    """Export manual labeling templates or build ground-truth labels and train/valid/test splits (M3)."""
+    from .matching.pipeline import run_export_manual_stage, run_labeling_stage
+
+    if mode == "export-manual":
+        if not student_id:
+            console.print("[bold red]--student-id is required for --mode export-manual[/bold red]")
+            raise typer.Exit(code=1)
+        summary = run_export_manual_stage(
+            raw_dir=raw_dir,
+            processed_dir=input_dir,
+            output_dir=output_dir,
+            student_id=student_id,
+            members_config=config,
+            num_papers=num_papers,
+            min_entries_per_paper=min_entries,
+            random_state=seed,
+        )
+        console.print(
+            f"[bold green][OK] Exported manual labeling template for {student_id}:[/bold green] "
+            f"{summary['num_papers']} papers, {summary['num_entries']} entries -> {summary['csv_path']}"
+        )
+    elif mode == "build-dataset":
+        if not manual_file:
+            console.print("[bold red]At least one --manual-file is required for --mode build-dataset[/bold red]")
+            raise typer.Exit(code=1)
+        summary = run_labeling_stage(
+            raw_dir=raw_dir,
+            processed_dir=input_dir,
+            manual_files=manual_file,
+            output_dir=output_dir,
+            members_config=config,
+            student_id=student_id,
+            auto_ratio=auto_ratio,
+            min_auto_papers_per_student=min_auto_papers,
+            strict_manual_counts=strict_manual,
+            random_state=seed,
+        )
+        console.print(
+            f"[bold green][OK] Built M3 labels & publication splits:[/bold green] "
+            f"total={summary['total_entries']} (manual={summary['manual_entries']}, auto={summary['auto_entries']}), "
+            f"splits={summary['split_manifest']['totals']} -> {summary['labels_path']}"
+        )
+    else:
+        console.print(f"[red]Unknown label mode '{mode}'. Use 'export-manual' or 'build-dataset'.[/red]")
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -335,11 +436,65 @@ def train(
     config: Path = typer.Option(
         Path("configs/model.yaml"),
         "--config",
-        help="Model config path.",
+        help="Model config YAML path.",
+    ),
+    raw_dir: Path = typer.Option(
+        Path("data/raw"),
+        "--raw-dir",
+        help="Input raw M1 corpus directory.",
+    ),
+    processed_dir: Path = typer.Option(
+        Path("data/processed"),
+        "--processed-dir",
+        help="Input processed M2 corpus directory.",
+    ),
+    labels_path: Path = typer.Option(
+        Path("data/m3/labels/entry_labels.parquet"),
+        "--labels",
+        help="Path to entry_labels.parquet produced by `ids_arxiv label`.",
+    ),
+    output_dir: Path = typer.Option(
+        Path("data/m3/models"),
+        "--output",
+        "-o",
+        help="Output directory for models, metrics, ablation, plots, and predictions.parquet.",
+    ),
+    work_dir: Optional[Path] = typer.Option(
+        None,
+        "--work-dir",
+        help="Optional fast local SSD directory (e.g. /content/ids13_m3_work) for intermediate feature Parquet files.",
+    ),
+    members_config: Path = typer.Option(
+        Path("configs/members.csv"),
+        "--members-config",
+        help="Path to members.csv config.",
+    ),
+    student_id: Optional[str] = typer.Option(
+        None,
+        "--student-id",
+        help="Optional student ID filter.",
     ),
 ):
-    """Train matching models and evaluate MRR (Milestone 3)."""
-    console.print("[bold cyan]Train command placeholder (Phase 6 implementation)[/bold cyan]")
+    """Train matching models, evaluate MRR@5, run ablation & error analysis, and export predictions (M3)."""
+    from .matching.pipeline import run_training_stage
+
+    report = run_training_stage(
+        raw_dir=raw_dir,
+        processed_dir=processed_dir,
+        labels_path=labels_path,
+        output_dir=output_dir,
+        config_path=config,
+        members_config=members_config,
+        student_id=student_id,
+        work_dir=work_dir,
+    )
+    test_mrr = report["test_metrics"]["pooled"]["mrr_at_5"]
+    valid_mrr = report["valid_metrics"]["pooled"]["mrr_at_5"]
+    console.print(
+        f"[bold green][OK] Best model: {report['best_model']} | "
+        f"Valid MRR@5={valid_mrr:.4f} | Test MRR@5={test_mrr:.4f} | "
+        f"Predictions -> {report['predictions_parquet']}[/bold green]"
+    )
 
 
 @app.command()
