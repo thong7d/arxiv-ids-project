@@ -20,7 +20,7 @@ Theo phân công trên Google Sheet và cấu hình tại `configs/members.csv`:
 > **Nguyên tắc cốt lõi:**
 > 1. Dùng chung 1 codebase duy nhất tại repo: `thong7d/arxiv-ids-project`.
 > 2. Dữ liệu thô và dữ liệu Parquet tuyệt đối **KHÔNG commit lên Git** (đã được cấu hình tự động trong `.gitignore`).
-> 3. Cuối kỳ, mỗi bạn sẽ xuất 7 bảng Parquet **chỉ chứa các bài báo trong dải ID của riêng mình** để nộp lên Hugging Face cá nhân.
+> 3. Cuối kỳ, mỗi bạn sẽ xuất 6 bảng Parquet **chỉ chứa các bài báo trong dải ID của riêng mình** để nộp lên Hugging Face cá nhân.
 
 ---
 
@@ -178,7 +178,7 @@ python -m ids_arxiv validate --stage raw --path data/raw
 Sau khi đã hoàn thành các bước trên và có dữ liệu thô:
 
 ### Dành cho Thành (Phụ trách Phase 3 — Milestone 2: Parsing):
-- Mở xem cấu trúc bài báo mẫu tại [tests/fixtures/synthetic_paper/](file:///d:/000MINHTHONG/Final-year%20Semeter%20I/IDS/Prj/tests/fixtures/synthetic_paper/).
+- Mở xem cấu trúc bài báo mẫu tại [tests/fixtures/synthetic_paper/](../tests/fixtures/synthetic_paper/).
 - Nhiệm vụ tiếp theo: Xây dựng module parser tại `src/ids_arxiv/parser/` để:
   1. Đệ quy tìm file TeX chính (`\documentclass`), lần theo `\input` và `\include`.
   2. Bóc tách cây phân cấp tài liệu (`hierarchy.json`) và bóc tách `\bibitem` thành BibTeX (`refs.bib`).
@@ -191,4 +191,4 @@ Sau khi đã hoàn thành các bước trên và có dữ liệu thô:
   3. Chuẩn bị đặc tả các nhóm đặc trưng (title similarity, author match, year diff) cho mô hình xếp hạng Top-5 ứng viên.
 
 ### Dành cho Thông (Lead):
-- Chạy mở rộng crawler cho dải ID và đo đạc benchmark (thời gian, RAM) trên Google Colab CPU để đưa số liệu vào Chương 1 của [book/ch1_crawling.md](file:///d:/000MINHTHONG/Final-year%20Semeter%20I/IDS/Prj/book/ch1_crawling.md).
+- Chạy mở rộng crawler cho dải ID và đo đạc benchmark (thời gian, RAM) trên Google Colab CPU để đưa số liệu vào Chương 1 của [book/ch1_crawling.md](../book/ch1_crawling.md).

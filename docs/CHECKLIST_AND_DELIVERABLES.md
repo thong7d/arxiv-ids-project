@@ -68,14 +68,13 @@
 - [ ] Chia tập Train / Valid / Test theo ĐƠN VỊ BÀI BÁO (Test: 1 manual + 1 auto; Valid: 1 manual + 1 auto; Train: các bài còn lại).
 - [ ] Huấn luyện mô hình xếp hạng, dự đoán Top-5 ứng viên (`cand_1` đến `cand_5`).
 - [ ] Đánh giá mô hình bằng độ đo Mean Reciprocal Rank (MRR).
-- [ ] Chuyển đổi toàn bộ dữ liệu dự án thành 7 bảng Parquet:
-  - [ ] `papers.parquet`
-  - [ ] `elements.parquet`
-  - [ ] `element_parents.parquet`
-  - [ ] `bibtex_entries.parquet`
-  - [ ] `paper_references.parquet`
-  - [ ] `predictions.parquet`
-  - [ ] `sources.parquet`
+- [ ] Chuyển đổi toàn bộ dữ liệu dự án thành 6 bảng Sharded Parquet:
+  - [ ] `papers` (`data/papers/*.parquet`)
+  - [ ] `references` (`data/references/*.parquet`)
+  - [ ] `elements` (`data/elements/*.parquet`)
+  - [ ] `hierarchy` (`data/hierarchy/*.parquet`)
+  - [ ] `bibtex` (`data/bibtex/*.parquet`)
+  - [ ] `predictions` (`data/predictions/*.parquet`)
 - [ ] Soạn thảo file `README.md` với YAML Dataset Card cho Hugging Face repo.
 - [ ] **Mỗi cá nhân upload dataset cá nhân lên Hugging Face và dán link public vào Moodle.**
 - [ ] Thiết kế poster 1 trang trên PowerPoint:
@@ -113,7 +112,7 @@ Prj/
 │   │   ├── feature_engineering.py
 │   │   ├── models.py
 │   │   └── evaluation.py
-│   ├── export/                 # Module đóng gói 7 bảng Parquet & HF upload
+│   ├── export/                 # Module đóng gói 6 bảng Parquet & HF upload
 │   │   └── parquet_builder.py
 │   └── utils/                  # Các hàm tiện ích dùng chung
 │       └── benchmark.py

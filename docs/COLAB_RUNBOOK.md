@@ -16,17 +16,9 @@
 - Secret chỉ đọc trong Colab: `ARXIV_CONTACT_EMAIL`, `SEMANTIC_SCHOLAR_API_KEY`.
 - Toàn bộ dữ liệu/benchmark nằm trong Drive, không đưa vào Git.
 
-## Kết nối MCP
+## Thiết lập Google Colab
 
-Đăng ký MCP chính thức bằng Python 3.13 (tránh dependency Windows chưa có wheel cho Python quá mới):
-
-```powershell
-codex mcp add colab -- uvx --python 3.13 git+https://github.com/googlecolab/colab-mcp
-```
-
-Restart extension để nạp công cụ mới. Trong phiên chưa reload, `scripts/colab_bridge.py` có thể giữ một client đến MCP chính thức và nhận yêu cầu từ `artifacts/colab/request-*.json`. URL kết nối chứa token tạm, chỉ lưu trong artifact bị ignore. Không chia sẻ URL đó công khai.
-
-Sau khi Google mở trang, Thông đăng nhập, cho phép MCP/mạng cục bộ nếu được hỏi, chọn runtime CPU, cấp quyền đọc hai Secrets và mount Drive. Đăng ký MCP không tự động chứng minh quyền truy cập runtime.
+Mở `notebooks/IDS13_M1_Colab.ipynb` trên Google Colab, chọn runtime **CPU**, bật quyền đọc hai Colab Secrets (`ARXIV_CONTACT_EMAIL`, `SEMANTIC_SCHOLAR_API_KEY`) và cấp quyền mount Google Drive.
 
 ## Trình tự chạy
 
@@ -39,9 +31,9 @@ Sau khi Google mở trang, Thông đăng nhập, cho phép MCP/mạng cục bộ
 7. Nếu Colab ngắt: mở lại notebook, mount Drive, nạp code/Secrets, chạy lại full. Resume chỉ bỏ qua version có checksum đúng và references hoàn chỉnh. Chạy tối đa ba lượt recovery sau lượt đầu; giữ danh sách lỗi còn lại.
 8. Chạy validation và summary. Không gọi dữ liệu sample hoặc dữ liệu local là full Colab benchmark.
 
-Notebook có chế độ worker: `colab_install_and_run.py` cài package, chạy tests rồi gọi `colab_autorun.py`. Theo dõi `m1-launch-status.json`, `m1-automation-status.json`, `m1-agent.log`. Worker không bị kết thúc chỉ vì một lệnh MCP hết thời gian chờ, nhưng vẫn chịu giới hạn runtime của Colab. Không mở worker thứ hai khi PID cũ còn chạy.
+Notebook có chế độ worker: `colab_install_and_run.py` cài package, chạy tests rồi gọi `colab_autorun.py`. Theo dõi `m1-launch-status.json`, `m1-automation-status.json`, `m1-agent.log`. Không mở worker thứ hai khi PID cũ còn chạy.
 
-Nếu `userdata.get()` trả TimeoutException dù Notebook access đã bật, chạy cell đọc Secrets bằng nút Run trực tiếp trong giao diện Colab rồi để agent kiểm tra biến môi trường bằng boolean. Không in giá trị secret và không chuyển secret về máy local.
+Nếu `userdata.get()` trả `TimeoutException` dù Notebook access đã bật, chạy lại cell đọc Secrets bằng nút Run trực tiếp trong giao diện Colab. Không in giá trị secret và không chuyển secret về máy local.
 
 ## Dữ liệu và log
 

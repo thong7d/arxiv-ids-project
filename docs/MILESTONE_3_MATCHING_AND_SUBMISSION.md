@@ -11,7 +11,7 @@ Milestone 3 là giai đoạn hoàn thiện toàn bộ chuỗi giá trị dữ li
 2. **Xây dựng Ground Truth:** Gán nhãn thủ công (Manual Labeling) $\ge 5$ bài báo ($\ge 20$ cặp trích dẫn) và gán nhãn tự động theo heuristic (Automatic Labeling) cho $\ge 10\%$ số bài báo còn lại.
 3. **Trích xuất Đặc trưng (Feature Engineering):** Thiết kế, phân tích và chứng minh tính hiệu quả của các đặc trưng so khớp văn bản, tác giả, năm xuất bản và phân cấp tài liệu.
 4. **Mô hình hóa (Data Modeling) & Đánh giá (Evaluation):** Chia tập dữ liệu chuẩn theo đơn vị bài báo (Train/Val/Test Split), huấn luyện mô hình xếp hạng Top-5 ứng viên và đánh giá bằng độ đo **Mean Reciprocal Rank (MRR)**.
-5. **Xuất bản Hugging Face Dataset (Final Data Submission):** Xuất bản toàn bộ kho dữ liệu đã xử lý thành 7 bảng Parquet có schema phẳng chuẩn chỉnh lên tài khoản Hugging Face. **Lưu ý: Mỗi sinh viên tự upload phần dữ liệu cá nhân lên Hugging Face cá nhân để nộp link.**
+5. **Xuất bản Hugging Face Dataset (Final Data Submission):** Xuất bản toàn bộ kho dữ liệu đã xử lý thành 6 bảng Parquet có schema phẳng chuẩn chỉnh lên tài khoản Hugging Face. **Lưu ý: Mỗi sinh viên tự upload phần dữ liệu cá nhân lên Hugging Face cá nhân để nộp link.**
 6. **Báo cáo Poster:** Thiết kế poster 1 trang đơn định dạng **khổ A2 dọc (Portrait A2)** lưu dưới dạng file PPTX đặt tên `<ID nhóm>.pptx`, sau đó in ấn và thuyết trình tại buổi Poster Session.
 
 ---
@@ -88,24 +88,23 @@ Nhóm cần xây dựng đa dạng các nhóm đặc trưng cho từng cặp $(B
 
 ---
 
-## 4. XUẤT BẢN DATASET TRÊN HUGGING FACE (7 TABLES SCHEMA)
+## 4. XUẤT BẢN DATASET TRÊN HUGGING FACE (6 TABLES SCHEMA)
 
-Đồ án **không có nộp dữ liệu trung gian**, toàn bộ dữ liệu của 3 Milestone sẽ được xuất bản dưới dạng **Hugging Face Dataset** bao gồm 7 bảng định dạng **Sharded Parquet** với cấu trúc schema phẳng, chuẩn xác:
+Đồ án **không có nộp dữ liệu trung gian**, toàn bộ dữ liệu của 3 Milestone sẽ được xuất bản dưới dạng **Hugging Face Dataset** bao gồm **6 bảng** định dạng **Sharded Parquet** với cấu trúc schema phẳng, chuẩn xác:
 
 ### 4.1. Quy định nộp bài của Moodle FIT-HCMUS
 > *"Dữ liệu nộp trên Hugging Face sau cùng ở dạng dataset như hướng dẫn trong đề bài, mỗi thành viên trong nhóm tự upload phần dữ liệu của mình và tạo thành dataset riêng dưới tài khoản Hugging Face cá nhân. Sinh viên dán link chia sẻ công khai của dataset đã tạo vào textbox dưới đây để nộp bài, do đó mỗi sinh viên đều phải nộp phần này."*
 
-### 4.2. Danh mục 7 Bảng Parquet & Chi tiết Schema
+### 4.2. Danh mục 6 Bảng Parquet & Chi tiết Schema
 
 | Bảng | Tên cột & Kiểu dữ liệu | Mô tả nguồn gốc dữ liệu |
 |:---|:---|:---|
 | **1. `papers`** | - `arxiv_id` (string, non-null)<br>- `title` (string)<br>- `authors` (list of strings)<br>- `submission_date` (ISO string)<br>- `revised_dates` (list of strings)<br>- `venue` (string, nullable) | Xây dựng từ metadata bài báo đã thu thập ở M1 |
-| **2. `elements`** | - `element_id` (string, non-null)<br>- `arxiv_id` (string, non-null)<br>- `kind` (string, dictionary)<br>- `content` (string) | Các phần tử trong cây phân cấp đã được khử trùng lặp toàn văn xuyên phiên bản ở M2 |
-| **3. `element_parents`** | - `arxiv_id` (string)<br>- `version` (int)<br>- `element_id` (string, non-null)<br>- `parent_id` (string, non-null) | Bản đồ quan hệ cha - con của các phần tử phân cấp theo từng phiên bản ở M2 |
-| **4. `bibtex_entries`** | - `arxiv_id` (string)<br>- `citation_key` (string, non-null)<br>- `entry_type` (string, dictionary)<br>- `title` (string)<br>- `authors` (list of strings)<br>- `year` (int, nullable)<br>- `doi` (string)<br>- `journal` (string)<br>- `url` (string) | Toàn bộ các mục BibTeX sau khi đã hợp nhất và chuẩn hóa ở M2 |
-| **5. `paper_references`** | - `arxiv_id` (string)<br>- `ref_arxiv_id` (string, non-null)<br>- `ref_title` (string)<br>- `ref_authors` (list of strings)<br>- `ref_submission_date` (string)<br>- `ref_s2_id` (string) | Siêu dữ liệu trích dẫn lấy từ Semantic Scholar API ở M1 |
+| **2. `references`** | - `arxiv_id` (string)<br>- `ref_arxiv_id` (string, non-null)<br>- `ref_title` (string)<br>- `ref_authors` (list of strings)<br>- `ref_submission_date` (string)<br>- `ref_s2_id` (string) | Siêu dữ liệu trích dẫn lấy từ Semantic Scholar API ở M1 |
+| **3. `elements`** | - `element_id` (string, non-null)<br>- `arxiv_id` (string, non-null)<br>- `kind` (string, dictionary)<br>- `content` (string) | Các phần tử trong cây phân cấp đã được khử trùng lặp toàn văn xuyên phiên bản ở M2 |
+| **4. `hierarchy`** | - `arxiv_id` (string)<br>- `version` (int)<br>- `element_id` (string, non-null)<br>- `parent_id` (string, non-null) | Bản đồ quan hệ cha - con của các phần tử phân cấp theo từng phiên bản ở M2 |
+| **5. `bibtex`** | - `arxiv_id` (string)<br>- `citation_key` (string, non-null)<br>- `entry_type` (string, dictionary)<br>- `title` (string)<br>- `authors` (list of strings)<br>- `year` (int, nullable)<br>- `doi` (string)<br>- `journal` (string)<br>- `url` (string) | Toàn bộ các mục BibTeX sau khi đã hợp nhất và chuẩn hóa ở M2 |
 | **6. `predictions`** | - `arxiv_id` (string, non-null)<br>- `partition` (string, dictionary: `train`, `valid`, hoặc `test`)<br>- `citation_key` (string, non-null)<br>- `groundtruth_arxiv_id` (string, nullable)<br>- `cand_1` đến `cand_5` (string, nullable) | Kết quả ghép nối của mô hình M3. *Chỉ chứa các bài báo nằm trong tập Train, Valid, Test của M3.* |
-| **7. `sources`** | - `arxiv_id` (string)<br>- `version` (int)<br>- `filename` (string)<br>- `content` (string) | Toàn văn mã nguồn văn bản LaTeX/BibTeX của từng phiên bản |
 
 ### 4.3. Cấu trúc Thư mục Kho Hugging Face & Dataset Card
 ```text
@@ -114,17 +113,15 @@ Nhóm cần xây dựng đa dạng các nhóm đặc trưng cho từng cặp $(B
 └── data/
     ├── papers/
     │   └── *.parquet
+    ├── references/
+    │   └── *.parquet
     ├── elements/
     │   └── *.parquet
-    ├── element_parents/
+    ├── hierarchy/
     │   └── *.parquet
-    ├── bibtex_entries/
+    ├── bibtex/
     │   └── *.parquet
-    ├── paper_references/
-    │   └── *.parquet
-    ├── predictions/
-    │   └── *.parquet
-    └── sources/
+    └── predictions/
         └── *.parquet
 ```
 
@@ -136,30 +133,26 @@ configs:
   data_files:
   - split: train
     path: data/papers/*.parquet
+- config_name: references
+  data_files:
+  - split: train
+    path: data/references/*.parquet
 - config_name: elements
   data_files:
   - split: train
     path: data/elements/*.parquet
-- config_name: element_parents
+- config_name: hierarchy
   data_files:
   - split: train
-    path: data/element_parents/*.parquet
-- config_name: bibtex_entries
+    path: data/hierarchy/*.parquet
+- config_name: bibtex
   data_files:
   - split: train
-    path: data/bibtex_entries/*.parquet
-- config_name: paper_references
-  data_files:
-  - split: train
-    path: data/paper_references/*.parquet
+    path: data/bibtex/*.parquet
 - config_name: predictions
   data_files:
   - split: train
     path: data/predictions/*.parquet
-- config_name: sources
-  data_files:
-  - split: train
-    path: data/sources/*.parquet
 ---
 ```
 
