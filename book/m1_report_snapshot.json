@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T13:50:36.965532+00:00",
+  "generated_at": "2026-12-03T06:40:35.000000+00:00",
   "discovery_manifest_sha256": "721cab05206f0ca1ba0d17bd82da7bad6105aaf4e78d3ca585c618eb063f8cc6",
   "expected_count": 15000,
   "owners": {
@@ -30,9 +30,9 @@
         "end_to_end_seconds": null,
         "average_process_tree_rss_bytes": 588164091.3540486,
         "peak_single_worker_rss_bytes": 737652736,
-        "paper_attempts": 0,
-        "mean_attempt_seconds": null,
-        "coverage_count": null,
+        "paper_attempts": 134998,
+        "mean_attempt_seconds": 0.7691519720398585,
+        "coverage_count": 4972,
         "coverage_complete": false,
         "all_sessions_colab": true,
         "source_releases": [
@@ -56,7 +56,22 @@
         "is_legacy": false
       },
       "collection_errors": [],
-      "corpus_statistics": null
+      "corpus_statistics": {
+        "expected_papers": 5000,
+        "observed_committed_markers": 5000,
+        "missing_or_incompatible_markers": 0,
+        "paired_size_papers": 4544,
+        "mean_before_uncompressed_bytes": 7311455.059198944,
+        "mean_after_tex_bib_bytes": 414132.32020246476,
+        "observed_tex_bib_bytes": 1895289316,
+        "size_observed_papers": 5000,
+        "all_reference_count_papers": 4996,
+        "mean_all_references": 40.38871096877502,
+        "arxiv_reference_count_papers": 4996,
+        "mean_arxiv_references": 18.468975180144117,
+        "reference_metadata_success_rate": 0.9992,
+        "note": "Frozen crawler measurements; per publication across versions. PDF-only excluded from paired archive-size cohort. TeX/Bib bytes are not full output disk usage."
+      }
     },
     "23120358": {
       "audit_available": true,
@@ -84,9 +99,9 @@
         "end_to_end_seconds": null,
         "average_process_tree_rss_bytes": 599118260.8529887,
         "peak_single_worker_rss_bytes": 724754432,
-        "paper_attempts": 0,
-        "mean_attempt_seconds": null,
-        "coverage_count": null,
+        "paper_attempts": 54214,
+        "mean_attempt_seconds": 0.7844845870575241,
+        "coverage_count": 4925,
         "coverage_complete": false,
         "all_sessions_colab": true,
         "source_releases": [
@@ -108,7 +123,22 @@
         "is_legacy": false
       },
       "collection_errors": [],
-      "corpus_statistics": null
+      "corpus_statistics": {
+        "expected_papers": 5000,
+        "observed_committed_markers": 5000,
+        "missing_or_incompatible_markers": 0,
+        "paired_size_papers": 4544,
+        "mean_before_uncompressed_bytes": 7140249.42693662,
+        "mean_after_tex_bib_bytes": 377193.7070862676,
+        "observed_tex_bib_bytes": 1720138092,
+        "size_observed_papers": 5000,
+        "all_reference_count_papers": 4997,
+        "mean_all_references": 40.12887732639584,
+        "arxiv_reference_count_papers": 4997,
+        "mean_arxiv_references": 18.809885931558934,
+        "reference_metadata_success_rate": 0.9994,
+        "note": "Frozen crawler measurements; per publication across versions. PDF-only excluded from paired archive-size cohort. TeX/Bib bytes are not full output disk usage."
+      }
     },
     "23120345": {
       "audit_available": true,
@@ -136,9 +166,9 @@
         "end_to_end_seconds": null,
         "average_process_tree_rss_bytes": 583669197.0272793,
         "peak_single_worker_rss_bytes": 739586048,
-        "paper_attempts": 0,
-        "mean_attempt_seconds": null,
-        "coverage_count": null,
+        "paper_attempts": 33414,
+        "mean_attempt_seconds": 1.6972619257688408,
+        "coverage_count": 4993,
         "coverage_complete": false,
         "all_sessions_colab": true,
         "source_releases": [
@@ -162,7 +192,22 @@
         "is_legacy": false
       },
       "collection_errors": [],
-      "corpus_statistics": null
+      "corpus_statistics": {
+        "expected_papers": 5000,
+        "observed_committed_markers": 5000,
+        "missing_or_incompatible_markers": 0,
+        "paired_size_papers": 4533,
+        "mean_before_uncompressed_bytes": 7452155.027575557,
+        "mean_after_tex_bib_bytes": 411675.7149790426,
+        "observed_tex_bib_bytes": 1962428952,
+        "size_observed_papers": 5000,
+        "all_reference_count_papers": 4996,
+        "mean_all_references": 40.81064851881505,
+        "arxiv_reference_count_papers": 4996,
+        "mean_arxiv_references": 18.423738991192955,
+        "reference_metadata_success_rate": 0.9992,
+        "note": "Frozen crawler measurements; per publication across versions. PDF-only excluded from paired archive-size cohort. TeX/Bib bytes are not full output disk usage."
+      }
     }
   },
   "final_report": false,

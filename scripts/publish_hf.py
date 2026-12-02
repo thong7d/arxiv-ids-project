@@ -245,6 +245,7 @@ def main() -> int:
         processed_dir=proc_dir if proc_dir.is_dir() else None,
         predictions_path=pred_path,
         members_config=project_root / "configs" / "members.csv",
+        repo_id=args.repo_id,
     )
     validation = validate_parquet_tables(
         stage,

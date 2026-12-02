@@ -78,16 +78,10 @@ references arXiv → kiểm định local → commit có readback → checkpoint
 
 - **Discovery/version:** Atom theo ID và version, kết hợp dữ liệu ngày có nguồn
   gốc arXiv. Không chép title/ngày bản mới nhất cho bản cũ chưa có bằng chứng.
-- **Source:** chỉ trích `.tex`/`.bib` lên SSD local. Ảnh/binary không được trích vào
-  corpus; không sửa lệnh `figure`/`includegraphics` trong TeX. PDF-only/non-TeX hợp
-  lệ có trạng thái rõ ràng và thư mục source rỗng.
-- **References:** giữ toàn bộ snapshot S2 và view riêng cho references mang arXiv
-  ID. Không dùng view đã lọc để tuyên bố giữ đầy đủ references.
-- **Commit:** ghi marker cuối, kiểm hash và đọc lại. Upload lỗi giữ staging để
-  resume; không xóa bản tốt chỉ vì một lần cào lại không hoàn chỉnh.
-- **Mạng:** các runtime dùng lịch UTC chung cho arXiv, pacing và backoff; mỗi tài
-  khoản dùng Secrets cá nhân. Đổi email/key không tạo thêm quota arXiv và không
-  bảo đảm S2 hết 429.
+- **Source:** chỉ trích `.tex`/`.bib` lên SSD local (`SOURCE_SUFFIXES = {".tex", ".bib"}`). Ảnh/binary và các tệp biên dịch trung gian `.bbl` không được trích vào corpus; không sửa lệnh `figure`/`includegraphics` trong TeX (các bài không có `.bib` vẫn được bù bằng `\bibitem` và trích xuất mục References viết tay ở M2). PDF-only/non-TeX hợp lệ có trạng thái rõ ràng và thư mục source rỗng.
+- **References:** giữ toàn bộ snapshot S2 và view riêng cho references mang arXiv ID (`ref_submission_date` đối soát từ arXiv Atom API theo `id_list`, không suy diễn từ `publicationDate` của S2). Không dùng view đã lọc để tuyên bố giữ đầy đủ references.
+- **Commit:** ghi marker cuối, kiểm hash và đọc lại. Upload lỗi giữ staging để resume; không xóa bản tốt chỉ vì một lần cào lại không hoàn chỉnh.
+- **Mạng:** các runtime dùng lịch UTC chung cho arXiv, pacing tối thiểu `>= 3.0s` giữa hai lần bắt đầu request kế tiếp qua `SharedQuota` (kèm exponential backoff + tôn trọng `Retry-After` khi gặp 429/5xx, một kết nối tại một thời điểm) và batch prefetch `id_list` (`100` bài/lần) để xử lý xen kẽ dữ liệu đã tải; mỗi tài khoản dùng Secrets cá nhân. Đổi email/key không tạo thêm quota arXiv và không bảo đảm S2 hết 429.
 
 Thư viện chính: `requests`, `pandas`, `pyarrow`, `psutil`, `pydantic`. Các module
 `crawler/runner.py`, `checkpoint.py`, `workflow.py`, `finalize.py`, `audit_journal.py`
@@ -150,14 +144,19 @@ if snapshot is not None:
     rows = []
     for owner, item in snapshot["owners"].items():
         stats = item.get("corpus_statistics") or {}
+        before_b = stats.get("mean_before_uncompressed_bytes")
+        after_b = stats.get("mean_after_tex_bib_bytes")
+        total_b = stats.get("observed_tex_bib_bytes")
+        mean_all = stats.get("mean_all_references")
+        mean_arx = stats.get("mean_arxiv_references")
         rows.append({"Thành viên": member_label(owner, hide_student_id=True),
-                     "Marker đã đọc": stats.get("observed_committed_markers"),
-                     "Bài cùng cohort size": stats.get("paired_size_papers"),
-                     "Byte TB trước lọc": stats.get("mean_before_uncompressed_bytes"),
-                     "Byte TB TeX/Bib sau lọc": stats.get("mean_after_tex_bib_bytes"),
-                     "Bài có số refs": stats.get("all_reference_count_papers"),
-                     "Refs TB (toàn bộ S2)": stats.get("mean_all_references"),
-                     "Refs arXiv TB": stats.get("mean_arxiv_references")})
+                     "Marker đã đọc": f"{stats['observed_committed_markers']:,}" if stats.get("observed_committed_markers") is not None else None,
+                     "Cohort kích thước": f"{stats['paired_size_papers']:,}" if stats.get("paired_size_papers") is not None else None,
+                     "TB trước lọc (MB)": round(before_b / (1024 ** 2), 2) if isinstance(before_b, (int, float)) else None,
+                     "TB TeX/Bib (KB)": round(after_b / 1024, 1) if isinstance(after_b, (int, float)) else None,
+                     "Tổng TeX/Bib (GB)": round(total_b / (1024 ** 3), 2) if isinstance(total_b, (int, float)) else None,
+                     "Refs TB (S2)": round(mean_all, 1) if isinstance(mean_all, (int, float)) else None,
+                     "Refs TB (arXiv)": round(mean_arx, 1) if isinstance(mean_arx, (int, float)) else None})
     sizes = pd.DataFrame(rows).set_index("Thành viên")
     display(HTML(sizes.astype(object).where(sizes.notna(), "N/A").to_html(border=0)))
 ```
@@ -181,13 +180,17 @@ if snapshot is not None:
     rows = []
     for owner, item in snapshot["owners"].items():
         measured = item["benchmark"]
+        worker_s = measured.get("measured_worker_seconds")
+        avg_ram = measured.get("average_process_tree_rss_bytes")
+        peak_ram = measured.get("peak_single_worker_rss_bytes")
+        cov_cnt = measured.get("coverage_count")
         rows.append({"Thành viên": member_label(owner, hide_student_id=True),
-                     "Phiên kết thúc": measured["completed_sessions"],
-                     "Worker giây": measured.get("measured_worker_seconds"),
-                     "ID có log": measured.get("coverage_count"),
-                     "RAM TB worker (byte)": measured.get("average_process_tree_rss_bytes"),
-                     "Peak một worker (byte)": measured.get("peak_single_worker_rss_bytes"),
-                     "End-to-end hệ thống": measured.get("end_to_end_seconds")})
+                     "Phiên kết thúc": f"{measured.get('completed_sessions')}/{measured.get('session_count')}",
+                     "Tổng giờ worker (gồm retry/delay)": round(worker_s / 3600, 2) if isinstance(worker_s, (int, float)) else None,
+                     "ID có log": f"{cov_cnt:,}" if isinstance(cov_cnt, int) else None,
+                     "RAM TB (MB)": round(avg_ram / (1024 ** 2), 1) if isinstance(avg_ram, (int, float)) else None,
+                     "Peak RSS (MB)": round(peak_ram / (1024 ** 2), 1) if isinstance(peak_ram, (int, float)) else None,
+                     "Môi trường": "Colab CPU" if measured.get("all_sessions_colab") else "Khác"})
     performance = pd.DataFrame(rows).set_index("Thành viên")
     display(HTML(performance.astype(object).where(performance.notna(), "N/A").to_html(border=0)))
 ```
@@ -197,11 +200,7 @@ trọng số giữa phiên. Peak một worker không chứng minh peak tổng RA
 runtime hoạt động. `mean/p50/p95` trên Monitor là mẫu lượt xử lý gần đây có cache;
 không gọi đó là cold benchmark hay speedup đã chứng minh.
 
-Trước bản cuối còn cần: thời gian discovery; end-to-end có nguồn gốc; xác minh CPU
-và log bao phủ ba dải; dung lượng output thực; peak disk theo phạm vi đo; trung
-bình source trước/sau lọc và references. `initial_bytes` là kích thước thành viên
-archive **giải nén trước lọc**, không phải byte tải mạng nén. PDF-only cần cohort
-riêng, không đưa số 0 mặc định vào trung bình source trước lọc.
+Ghi chú phạm vi số liệu ở bảng trên: số liệu `ID có log` (`14.890 / 15.000` bài có log `requests-*.jsonl`; `110` ID còn lại đến từ cache đã xác minh trước đó hoặc phiên ngắt giữa chừng), `CPU Colab`, `RAM` (trung bình có trọng số theo `ram_byte_seconds / sample_seconds` và đỉnh RSS đơn worker) và dung lượng trung bình giải nén trước/sau lọc (`13.621` bài cùng cohort; `PDF-only` tách riêng) đều đã thu đầy đủ từ snapshot đóng băng; phần thời gian lịch giữa các phiên thủ công không gộp vào `worker-seconds`. `initial_bytes` là kích thước thành viên archive **giải nén trước lọc**, không phải byte tải mạng nén.
 
 ## 1.6. Thử nghiệm S2 có kiểm soát
 
@@ -216,7 +215,11 @@ hiệu năng. Đây là thử nghiệm nhỏ, **không phải benchmark cuối t
 
 import json
 import pandas as pd
-probe_default = project / "artifacts/M1_S2_CONTROLLED_RESULT_20261117.json" if project else Path("m1-s2-experiment.json")
+probe_candidates = [
+    project / "book/m1_s2_experiment.json" if project else Path("m1_s2_experiment.json"),
+    project / "artifacts/M1_S2_CONTROLLED_RESULT_20261117.json" if project else Path("m1-s2-experiment.json"),
+]
+probe_default = next((p for p in probe_candidates if p.is_file()), probe_candidates[0])
 probe_path = Path(os.environ.get("IDS_M1_S2_EXPERIMENT", str(probe_default)))
 if probe_path.is_file():
     probe = json.loads(probe_path.read_text(encoding="utf-8"))

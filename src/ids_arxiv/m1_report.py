@@ -402,8 +402,10 @@ def interactive_checkpoint_timeline_html():
          "detail": "Nâng lên schema_version 4: tách io_worker/audit_service, lưu đủ references_all.json và provenance ngày nộp. Chốt xong Dải 1 (4.959 full_success, 37 verified_exception, 4 references_unavailable; 99,26% đủ nguồn TeX/Bib)."},
         {"ver": "v4.1–v4.2", "date": "21/11/2026", "dir": "m1-team-v4/ (bundle 6ae98018 → 8924fa53)", "title": "Targeted Repair, S2 Wait-Cap & Xác minh rút bài Dải 3",
          "detail": "Thử nghiệm có kiểm soát 3 giờ thu hồi +264 bài S2, khôi phục 25/25 ngày arXiv Atom và xác minh 32/32 chứng từ rút bài trên Dải 3 (đạt 4.989/5.000 = 99,78% bài hoàn tất 100% nguồn TeX/Bib)."},
-        {"ver": "v4.3 (Hiện hành)", "date": "22/11/2026", "dir": "m1-team-v4/ (bundle a170ab88)", "title": "Hợp nhất Notebook Auto-Repair & Chạy bù Dải 2 + Dải 3",
-         "detail": "Tự động chuyển tiếp workflow → repair trên cùng 1 notebook IDS13_M1_Colab.ipynb, chờ cooldown S2 tới 125s và fallback khi key bị 429. Đang chạy bù nguồn cho Dải 2 và references S2 cho Dải 3."}
+        {"ver": "v4.3", "date": "22/11/2026", "dir": "m1-team-v4/ (bundle a170ab88 → 69413196afff)", "title": "Auto-Repair hợp nhất & Khởi chạy bù Dải 2 + Dải 3",
+         "detail": "Tự động chuyển tiếp workflow → repair trên cùng notebook IDS13_M1_Colab.ipynb, chờ cooldown S2 tới 125s, thu thập bằng chứng rút bài trước audit và cô lập sai lệch repair plan cũ."},
+        {"ver": "v4.4 (Hoàn tất)", "date": "25/11 – 30/11/2026", "dir": "m1-team-v4/ (toàn nhóm 15.000 ID)", "title": "Chốt vận hành 3/3 dải (14.888 full_success · 101 rút bài · 11 S2 404)",
+         "detail": "Hoàn tất kiểm toán độc lập đủ 15.000/15.000 ID (pending = 0): Dải 1 (4.959 đạt, 37 rút bài, 4 S2-404), Dải 2 (4.962 đạt, 35 rút bài, 3 S2-404, chốt 25/11) và Dải 3 (4.967 đạt, 29 rút bài, 4 S2-404, chốt 30/11)."}
     ]
     items_json = json.dumps(milestones, ensure_ascii=False)
     return f"""

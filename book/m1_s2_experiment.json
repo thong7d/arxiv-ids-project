@@ -1,0 +1,169 @@
+{
+  "started_at": "2026-11-17T03:45:08.401161+00:00",
+  "core_source_sha256": "0b51deae5611a1853cfc53b9e32bc01e33fefbe971bf3c81900722a062bd0b91",
+  "owner": "23120345",
+  "max_requests": 6,
+  "pacing_floor_seconds": 10,
+  "attempts": [
+    {
+      "arxiv_id": "2509.06047",
+      "route": "page1000",
+      "started_at": "2026-11-17T03:45:08.405547+00:00",
+      "error": "RequestFailure",
+      "snapshot_complete": false,
+      "http_status": 429,
+      "retry_after_seconds": 120,
+      "sent_expected_key": true,
+      "response_sha256": "65ab993d12c5c2cc9b68e6da2bb79b326930283e520363ffcdc145f88cd5a148",
+      "response_bytes": 174,
+      "elapsed_seconds": 0.26873601299848815,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:45:08.410868+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06047/references",
+          "attempt": 1,
+          "wait_seconds": 0.005275602999972762,
+          "http_status": 429,
+          "request_seconds": 0.2506054059995222,
+          "retry_after_seconds": 0
+        }
+      ]
+    },
+    {
+      "arxiv_id": "2509.06047",
+      "route": "details",
+      "started_at": "2026-11-17T03:47:08.672971+00:00",
+      "referenceCount": 47,
+      "snapshot_complete": true,
+      "raw_count": 47,
+      "normalized_snapshot_sha256": "15569e90d3afa79298a6d8a00c4e1250593b7fe811b443038653293cc966da34",
+      "sent_expected_key": true,
+      "http_status": 200,
+      "response_sha256": "fdb2e8699638acac777ce86bc25868580b8959a3e28806811c1f4e0b5914fcfa",
+      "response_bytes": 31149,
+      "elapsed_seconds": 0.3953905300004408,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:47:08.680006+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06047",
+          "attempt": 1,
+          "wait_seconds": 0.006948550999368308,
+          "http_status": 200,
+          "request_seconds": 0.3798832289994607
+        }
+      ]
+    },
+    {
+      "arxiv_id": "2509.06047",
+      "route": "page100",
+      "started_at": "2026-11-17T03:47:19.074185+00:00",
+      "snapshot_complete": true,
+      "raw_count": 47,
+      "normalized_snapshot_sha256": "15569e90d3afa79298a6d8a00c4e1250593b7fe811b443038653293cc966da34",
+      "sent_expected_key": true,
+      "http_status": 200,
+      "response_sha256": "d4ceb67fcda33573d7ddca2ff361e9754f56bf2bf1b8ec1f8be8dd5e154388d2",
+      "response_bytes": 31852,
+      "elapsed_seconds": 0.342345851000573,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:47:19.080373+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06047/references",
+          "attempt": 1,
+          "wait_seconds": 0.006102625999119482,
+          "http_status": 200,
+          "request_seconds": 0.3338310970011662
+        }
+      ]
+    },
+    {
+      "arxiv_id": "2509.06048",
+      "route": "page100",
+      "started_at": "2026-11-17T03:47:29.421339+00:00",
+      "error": "RequestFailure",
+      "snapshot_complete": false,
+      "http_status": 429,
+      "retry_after_seconds": 5,
+      "sent_expected_key": true,
+      "response_sha256": "65ab993d12c5c2cc9b68e6da2bb79b326930283e520363ffcdc145f88cd5a148",
+      "response_bytes": 174,
+      "elapsed_seconds": 0.12487818800036621,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:47:29.428608+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06048/references",
+          "attempt": 1,
+          "wait_seconds": 0.007200392999948235,
+          "http_status": 429,
+          "request_seconds": 0.10668422199887573,
+          "retry_after_seconds": 0
+        }
+      ]
+    },
+    {
+      "arxiv_id": "2509.06048",
+      "route": "details",
+      "started_at": "2026-11-17T03:47:39.550901+00:00",
+      "error": "RequestFailure",
+      "snapshot_complete": false,
+      "http_status": 429,
+      "retry_after_seconds": 10,
+      "sent_expected_key": true,
+      "response_sha256": "65ab993d12c5c2cc9b68e6da2bb79b326930283e520363ffcdc145f88cd5a148",
+      "response_bytes": 174,
+      "elapsed_seconds": 0.133402211999055,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:47:39.557263+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06048",
+          "attempt": 1,
+          "wait_seconds": 0.006317203999060439,
+          "http_status": 429,
+          "request_seconds": 0.11668520300008822,
+          "retry_after_seconds": 0
+        }
+      ]
+    },
+    {
+      "arxiv_id": "2509.06048",
+      "route": "page1000",
+      "started_at": "2026-11-17T03:47:49.689396+00:00",
+      "error": "RequestFailure",
+      "snapshot_complete": false,
+      "http_status": 429,
+      "retry_after_seconds": 20,
+      "sent_expected_key": true,
+      "response_sha256": "65ab993d12c5c2cc9b68e6da2bb79b326930283e520363ffcdc145f88cd5a148",
+      "response_bytes": 174,
+      "elapsed_seconds": 0.1251563090008858,
+      "events": [
+        {
+          "timestamp": "2026-11-17T03:47:49.695413+00:00",
+          "url": "https://api.semanticscholar.org/graph/v1/paper/arXiv:2509.06048/references",
+          "attempt": 1,
+          "wait_seconds": 0.00594772499971441,
+          "http_status": 429,
+          "request_seconds": 0.10623809000026085,
+          "retry_after_seconds": 0
+        }
+      ]
+    }
+  ],
+  "comparisons": {
+    "2509.06047": {
+      "complete_routes": [
+        "details",
+        "page100"
+      ],
+      "all_three_complete_and_identical": false
+    },
+    "2509.06048": {
+      "complete_routes": [],
+      "all_three_complete_and_identical": false
+    }
+  },
+  "state": "finished",
+  "finished_at": "2026-11-17T03:47:49.825136+00:00",
+  "completed_attempt_records": 6,
+  "http_responses": 6
+}

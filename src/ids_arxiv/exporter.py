@@ -117,6 +117,7 @@ def build_dataset_card(
     start_id: str,
     end_id: str,
     table_stats: Dict[str, Dict[str, Any]],
+    repo_id: Optional[str] = None,
 ) -> str:
     configs_yaml = []
     for table_name in TABLE_SCHEMAS:
@@ -172,7 +173,7 @@ def build_dataset_card(
         "```python\n"
         "from datasets import load_dataset\n\n"
         "for cfg in ('papers', 'references', 'elements', 'hierarchy', 'bibtex', 'predictions'):\n"
-        "    ds = load_dataset('<username>/<repo-name>', cfg, split='train', streaming=True)\n"
+        f"    ds = load_dataset({repo_id or '<username>/<repo-name>'!r}, cfg, split='train', streaming=True)\n"
         "    print(cfg, next(iter(ds), None))\n"
         "```\n\n"
         "## 4. Nguồn gốc & Lưu ý Giấy phép\n\n"
@@ -199,6 +200,7 @@ def export_student_dataset(
     processed_dir: Optional[Path] = None,
     predictions_path: Optional[Path] = None,
     members_config: Path = Path("configs/members.csv"),
+    repo_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     members = load_members(members_config)
     member = next((m for m in members if m.student_id == str(student_id)), None)
@@ -377,6 +379,7 @@ def export_student_dataset(
         start_id=member.start_id,
         end_id=member.end_id,
         table_stats=stats,
+        repo_id=repo_id,
     )
     readme_path = output_dir / "README.md"
     tmp_readme = output_dir / "README.md.tmp"
