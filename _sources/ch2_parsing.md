@@ -28,7 +28,7 @@ Pipeline phân tích cú pháp của nhóm (`src/ids_arxiv/parser/`) vận hành
    - Chuẩn hóa toàn bộ toán nội dòng (`\(...\)`, `\ensuremath{...}`) về `$...$` (phân biệt `\$` tiền tệ) và toán khối (`$$...$$`, `\[...\]`, `align`, `gather`, `eqnarray`...) về `\begin{equation}...\end{equation}` (phân biệt `\\[2pt]`).
    - Che placeholder cho `$...$`, `\cite`, `\ref`, `\url` và tách riêng `\footnote{...}` trước khi dọn lệnh bố cục rác (`\centering`, `[htpb]`, `\midrule`) và tách câu chống cắt nhầm viết tắt học thuật (`e.g.`, `i.e.`, `et al.`, `Fig.`, `Eq.`).
 4. **Bóc tách BibTeX 3 Tầng & Khử Trùng lặp 2 Cấp độ (`bib_extractor.py`, `deduplicator.py`):**
-   - **Cấp độ 1 (References):** trích xuất từ `.bib` theo luồng biên dịch (lược bỏ các mục không được trích dẫn trong thư viện `.bib` tổng), khối `\bibitem[opt]{key}` và mục References thủ công; gộp mục trùng theo `DOI` → `arXiv ID` → `Title + Author + Year`, **hợp nhất đầy đủ các trường (Field Unionization)** và đồng bộ lại toàn bộ lệnh `\cite{}` theo `key_map` từng phiên bản.
+   - **Cấp độ 1 (References):** trích xuất theo 3 tầng ưu tiên từ `.bib` trong luồng biên dịch (`tier1_bib_raw`, tự động lọc bỏ các mục thừa không được `\cite`), khối `\bibitem[opt]{key}` (`tier2_bibitem`), và **phân tích trực tiếp mục References viết tay** dạng `\section*{References}` / `\section{Bibliography}` không dùng `.bib`/`\bibitem` (`tier3_manual`). Kho M1 loại trừ tệp biên dịch `.bbl` ngay từ khâu giải nén nhưng cơ chế 3 tầng ở M2 bảo đảm vẫn giữ nguyên nguồn trích dẫn mà không làm rớt bài. Sau đó gộp mục trùng theo `DOI` → `arXiv ID` → `Title + Author + Year`, **hợp nhất đầy đủ các trường (Field Unionization)** và đồng bộ lại toàn bộ lệnh `\cite{}` theo `key_map` từng phiên bản.
    - **Cấp độ 2 (Full-text & Merkle Subtree):** thực hiện **sau khi đã làm sạch và đồng bộ `\cite{}`**; băm nội dung SHA-256 cho nút lá/đề mục và băm Merkle từ dưới lên cho `list`/`item` kèm chỉ số lặp `occ_idx` để vừa khử trùng lặp xuyên phiên bản `v1..vN`, vừa giữ nguyên các câu giống nhau xuất hiện ở nhiều vị trí trong cùng một phiên bản.
 
 ```{code-cell} python3
@@ -127,6 +127,9 @@ if m2_snap is not None:
     tot_mv_dedup = sum(int(o.get("multi_version_dedup_element_count") or 0) for o in owners.values())
     tot_bib_raw = sum(int(o.get("raw_bib_count") or 0) for o in owners.values())
     tot_bib_dedup = sum(int(o.get("dedup_bib_count") or 0) for o in owners.values())
+    tot_tier1 = sum(int((o.get("bib_tier_counts") or {}).get("tier1_bib_raw", 0)) for o in owners.values())
+    tot_tier2 = sum(int((o.get("bib_tier_counts") or {}).get("tier2_bibitem", 0)) for o in owners.values())
+    tot_tier3 = sum(int((o.get("bib_tier_counts") or {}).get("tier3_manual", 0)) for o in owners.values())
     tot_pruned = sum(int(o.get("uncited_bib_pruned_count") or 0) for o in owners.values())
     tot_rewritten = sum(int(o.get("rewritten_cite_count") or 0) for o in owners.values())
     tot_wall = sum(float((o.get("benchmark") or {}).get("wall_seconds") or 0.0) for o in owners.values())
@@ -149,7 +152,7 @@ if m2_snap is not None:
             f"các phiên bản `pdf_only` và `not_found_404` được bảo toàn trung thực dưới dạng cây phiên bản rỗng.\n"
             f"- **Hiệu quả Khử trùng lặp Cấp độ 2 (Full-text & Merkle Subtree):** Giảm từ **{tot_raw_el:,}** xuống **{tot_dedup_el:,}** phần tử "
             f"(giảm **{el_red_pct:.2f}%** trên toàn tập và giảm **{mv_red_pct:.2f}%** trên nhóm bài đa phiên bản `v>=2`).\n"
-            f"- **Hiệu quả Khử trùng lặp Cấp độ 1 (BibTeX & Đồng bộ `\\cite`):** Bộ lọc thông minh tự động cắt tỉa **{tot_pruned:,}** mục `.bib` thừa không được trích dẫn; "
+            f"- **Hiệu quả Khử trùng lặp Cấp độ 1 (BibTeX & Đồng bộ `\\cite`):** Bóc tách 3 tầng thu được **{tot_tier1:,}** mục `.bib` thô, **{tot_tier2:,}** mục `\\bibitem` và **{tot_tier3:,}** mục từ phần References viết tay (`\\section{{References}}`); cắt tỉa **{tot_pruned:,}** mục `.bib` thừa không được trích dẫn, "
             f"khử trùng lặp từ **{tot_bib_raw:,}** xuống **{tot_bib_dedup:,}** mục BibTeX chuẩn (giảm **{bib_red_pct:.2f}%**) và đồng bộ hóa **{tot_rewritten:,}** lệnh `\\cite{{}}` xuyên phiên bản.\n"
             f"- **Hiệu năng Colab CPU & Cô lập ngoại lệ:** Tổng thời gian phân tích thuần CPU cho cả 15.000 bài đạt **{tot_wall / 60:.1f} phút** "
             f"(trung bình **{avg_sec:.3f} giây/bài**), tiêu thụ Peak RAM tối đa **{max_ram_mb:.1f} MB** (< 16% giới hạn RAM Colab) với tổng dung lượng đầu ra không nén **{tot_out_gb:.2f} GB**. "

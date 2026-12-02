@@ -494,7 +494,7 @@ mẫu số. Nguồn: <a class="reference external" href="https://hcmus-cs-ta.git
 </div>
 </details>
 <div class="cell_output docutils container">
-<p><strong>Snapshot:</strong> 2026-11-30T13:50:36.965532+00:00<br />
+<p><strong>Snapshot:</strong> 2026-12-03T06:40:35.000000+00:00<br />
 <strong>Manifest SHA-256:</strong> <code class="docutils literal notranslate"><span class="pre">721cab05206f0ca1ba0d17bd82da7bad6105aaf4e78d3ca585c618eb063f8cc6</span></code><br />
 <strong>Trạng thái:</strong> cả 3/3 dải (15.000 ID) đã chốt vận hành (<code class="docutils literal notranslate"><span class="pre">operational_closed=True</span></code>); các ngoại lệ <code class="docutils literal notranslate"><span class="pre">verified_exception</span></code> và <code class="docutils literal notranslate"><span class="pre">references_unavailable</span></code> không cộng vào tải thành công và chờ xác nhận học thuật.</p>
 </div>
@@ -512,16 +512,10 @@ references arXiv → kiểm định local → commit có readback → checkpoint
 <ul class="simple">
 <li><p><strong>Discovery/version:</strong> Atom theo ID và version, kết hợp dữ liệu ngày có nguồn
 gốc arXiv. Không chép title/ngày bản mới nhất cho bản cũ chưa có bằng chứng.</p></li>
-<li><p><strong>Source:</strong> chỉ trích <code class="docutils literal notranslate"><span class="pre">.tex</span></code>/<code class="docutils literal notranslate"><span class="pre">.bib</span></code> lên SSD local. Ảnh/binary không được trích vào
-corpus; không sửa lệnh <code class="docutils literal notranslate"><span class="pre">figure</span></code>/<code class="docutils literal notranslate"><span class="pre">includegraphics</span></code> trong TeX. PDF-only/non-TeX hợp
-lệ có trạng thái rõ ràng và thư mục source rỗng.</p></li>
-<li><p><strong>References:</strong> giữ toàn bộ snapshot S2 và view riêng cho references mang arXiv
-ID. Không dùng view đã lọc để tuyên bố giữ đầy đủ references.</p></li>
-<li><p><strong>Commit:</strong> ghi marker cuối, kiểm hash và đọc lại. Upload lỗi giữ staging để
-resume; không xóa bản tốt chỉ vì một lần cào lại không hoàn chỉnh.</p></li>
-<li><p><strong>Mạng:</strong> các runtime dùng lịch UTC chung cho arXiv, pacing và backoff; mỗi tài
-khoản dùng Secrets cá nhân. Đổi email/key không tạo thêm quota arXiv và không
-bảo đảm S2 hết 429.</p></li>
+<li><p><strong>Source:</strong> chỉ trích <code class="docutils literal notranslate"><span class="pre">.tex</span></code>/<code class="docutils literal notranslate"><span class="pre">.bib</span></code> lên SSD local (<code class="docutils literal notranslate"><span class="pre">SOURCE_SUFFIXES</span> <span class="pre">=</span> <span class="pre">{&quot;.tex&quot;,</span> <span class="pre">&quot;.bib&quot;}</span></code>). Ảnh/binary và các tệp biên dịch trung gian <code class="docutils literal notranslate"><span class="pre">.bbl</span></code> không được trích vào corpus; không sửa lệnh <code class="docutils literal notranslate"><span class="pre">figure</span></code>/<code class="docutils literal notranslate"><span class="pre">includegraphics</span></code> trong TeX (các bài không có <code class="docutils literal notranslate"><span class="pre">.bib</span></code> vẫn được bù bằng <code class="docutils literal notranslate"><span class="pre">\bibitem</span></code> và trích xuất mục References viết tay ở M2). PDF-only/non-TeX hợp lệ có trạng thái rõ ràng và thư mục source rỗng.</p></li>
+<li><p><strong>References:</strong> giữ toàn bộ snapshot S2 và view riêng cho references mang arXiv ID (<code class="docutils literal notranslate"><span class="pre">ref_submission_date</span></code> đối soát từ arXiv Atom API theo <code class="docutils literal notranslate"><span class="pre">id_list</span></code>, không suy diễn từ <code class="docutils literal notranslate"><span class="pre">publicationDate</span></code> của S2). Không dùng view đã lọc để tuyên bố giữ đầy đủ references.</p></li>
+<li><p><strong>Commit:</strong> ghi marker cuối, kiểm hash và đọc lại. Upload lỗi giữ staging để resume; không xóa bản tốt chỉ vì một lần cào lại không hoàn chỉnh.</p></li>
+<li><p><strong>Mạng:</strong> các runtime dùng lịch UTC chung cho arXiv, pacing tối thiểu <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">3.0s</span></code> giữa hai lần bắt đầu request kế tiếp qua <code class="docutils literal notranslate"><span class="pre">SharedQuota</span></code> (kèm exponential backoff + tôn trọng <code class="docutils literal notranslate"><span class="pre">Retry-After</span></code> khi gặp 429/5xx, một kết nối tại một thời điểm) và batch prefetch <code class="docutils literal notranslate"><span class="pre">id_list</span></code> (<code class="docutils literal notranslate"><span class="pre">100</span></code> bài/lần) để xử lý xen kẽ dữ liệu đã tải; mỗi tài khoản dùng Secrets cá nhân. Đổi email/key không tạo thêm quota arXiv và không bảo đảm S2 hết 429.</p></li>
 </ul>
 <p>Thư viện chính: <code class="docutils literal notranslate"><span class="pre">requests</span></code>, <code class="docutils literal notranslate"><span class="pre">pandas</span></code>, <code class="docutils literal notranslate"><span class="pre">pyarrow</span></code>, <code class="docutils literal notranslate"><span class="pre">psutil</span></code>, <code class="docutils literal notranslate"><span class="pre">pydantic</span></code>. Các module
 <code class="docutils literal notranslate"><span class="pre">crawler/runner.py</span></code>, <code class="docutils literal notranslate"><span class="pre">checkpoint.py</span></code>, <code class="docutils literal notranslate"><span class="pre">workflow.py</span></code>, <code class="docutils literal notranslate"><span class="pre">finalize.py</span></code>, <code class="docutils literal notranslate"><span class="pre">audit_journal.py</span></code>
@@ -598,7 +592,7 @@ Monitor và không thay số liệu thiếu bằng dữ liệu mẫu.</p>
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
     <div>
       <strong style="font-size:15px;">Biểu đồ tương tác Coverage & Kiểm định M1</strong>
-      <div style="font-size:12px;color:#57606a;">Di chuột (hover) vào từng phân đoạn để xem chi tiết · Snapshot: <code>2026-11-30T13:50:36.965532+00:00</code></div>
+      <div style="font-size:12px;color:#57606a;">Di chuột (hover) vào từng phân đoạn để xem chi tiết · Snapshot: <code>2026-12-03T06:40:35.000000+00:00</code></div>
     </div>
     <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
       <label for="ids13-member-filter">Thành viên:</label>
@@ -619,7 +613,7 @@ Monitor và không thay số liệu thiếu bằng dữ liệu mẫu.</p>
 </div>
 <script>
 (function() {
-  const data = [{"id": "Phạm Minh Thông (Dải 1)", "label": "Phạm Minh Thông (Dải 1)", "expected": 5000, "full_success": 4959, "verified_exception": 37, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-17T01:23:12.825168+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}, {"id": "Nguyễn Tiến Thành (Dải 2)", "label": "Nguyễn Tiến Thành (Dải 2)", "expected": 5000, "full_success": 4962, "verified_exception": 35, "references_unavailable": 3, "pending": 0, "unassessed": 0, "audited_at": "2026-11-25T07:11:34.479003+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}, {"id": "Nguyễn Trịnh Quang (Dải 3)", "label": "Nguyễn Trịnh Quang (Dải 3)", "expected": 5000, "full_success": 4967, "verified_exception": 29, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-30T11:52:22.462683+00:00", "operational_closed": true, "mean_before_kb": null, "mean_after_kb": null, "mean_refs": null}];
+  const data = [{"id": "Phạm Minh Thông (Dải 1)", "label": "Phạm Minh Thông (Dải 1)", "expected": 5000, "full_success": 4959, "verified_exception": 37, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-17T01:23:12.825168+00:00", "operational_closed": true, "mean_before_kb": 7140.1, "mean_after_kb": 404.4, "mean_refs": 40.4}, {"id": "Nguyễn Tiến Thành (Dải 2)", "label": "Nguyễn Tiến Thành (Dải 2)", "expected": 5000, "full_success": 4962, "verified_exception": 35, "references_unavailable": 3, "pending": 0, "unassessed": 0, "audited_at": "2026-11-25T07:11:34.479003+00:00", "operational_closed": true, "mean_before_kb": 6972.9, "mean_after_kb": 368.4, "mean_refs": 40.1}, {"id": "Nguyễn Trịnh Quang (Dải 3)", "label": "Nguyễn Trịnh Quang (Dải 3)", "expected": 5000, "full_success": 4967, "verified_exception": 29, "references_unavailable": 4, "pending": 0, "unassessed": 0, "audited_at": "2026-11-30T11:52:22.462683+00:00", "operational_closed": true, "mean_before_kb": 7277.5, "mean_after_kb": 402.0, "mean_refs": 40.8}];
   const cats = [
     {key: "full_success", name: "Đạt sau audit (full_success)", color: "#238b45"},
     {key: "verified_exception", name: "Ngoại lệ rút bài (verified_exception)", color: "#fdae6b"},
@@ -765,14 +759,19 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">owner</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="p">[</span><span class="s2">"owners"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">stats</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"corpus_statistics"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">before_b</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_before_uncompressed_bytes"</span><span class="p">)</span>
+        <span class="n">after_b</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_after_tex_bib_bytes"</span><span class="p">)</span>
+        <span class="n">total_b</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"observed_tex_bib_bytes"</span><span class="p">)</span>
+        <span class="n">mean_all</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_all_references"</span><span class="p">)</span>
+        <span class="n">mean_arx</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_arxiv_references"</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"Thành viên"</span><span class="p">:</span> <span class="n">member_label</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-                     <span class="s2">"Marker đã đọc"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"observed_committed_markers"</span><span class="p">),</span>
-                     <span class="s2">"Bài cùng cohort size"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"paired_size_papers"</span><span class="p">),</span>
-                     <span class="s2">"Byte TB trước lọc"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_before_uncompressed_bytes"</span><span class="p">),</span>
-                     <span class="s2">"Byte TB TeX/Bib sau lọc"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_after_tex_bib_bytes"</span><span class="p">),</span>
-                     <span class="s2">"Bài có số refs"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"all_reference_count_papers"</span><span class="p">),</span>
-                     <span class="s2">"Refs TB (toàn bộ S2)"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_all_references"</span><span class="p">),</span>
-                     <span class="s2">"Refs arXiv TB"</span><span class="p">:</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mean_arxiv_references"</span><span class="p">)})</span>
+                     <span class="s2">"Marker đã đọc"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">'observed_committed_markers'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"observed_committed_markers"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Cohort kích thước"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">stats</span><span class="p">[</span><span class="s1">'paired_size_papers'</span><span class="p">]</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">stats</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"paired_size_papers"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"TB trước lọc (MB)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">before_b</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">before_b</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"TB TeX/Bib (KB)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">after_b</span> <span class="o">/</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">after_b</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Tổng TeX/Bib (GB)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">total_b</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">**</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">total_b</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Refs TB (S2)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean_all</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mean_all</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Refs TB (arXiv)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean_arx</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mean_arx</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">})</span>
     <span class="n">sizes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Thành viên"</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
 </pre></div>
@@ -785,12 +784,12 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
     <tr style="text-align: right;">
       <th></th>
       <th>Marker đã đọc</th>
-      <th>Bài cùng cohort size</th>
-      <th>Byte TB trước lọc</th>
-      <th>Byte TB TeX/Bib sau lọc</th>
-      <th>Bài có số refs</th>
-      <th>Refs TB (toàn bộ S2)</th>
-      <th>Refs arXiv TB</th>
+      <th>Cohort kích thước</th>
+      <th>TB trước lọc (MB)</th>
+      <th>TB TeX/Bib (KB)</th>
+      <th>Tổng TeX/Bib (GB)</th>
+      <th>Refs TB (S2)</th>
+      <th>Refs TB (arXiv)</th>
     </tr>
     <tr>
       <th>Thành viên</th>
@@ -806,33 +805,33 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
   <tbody>
     <tr>
       <th>Phạm Minh Thông (Dải 1)</th>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
+      <td>5,000</td>
+      <td>4,544</td>
+      <td>6.97</td>
+      <td>404.4</td>
+      <td>1.77</td>
+      <td>40.4</td>
+      <td>18.5</td>
     </tr>
     <tr>
       <th>Nguyễn Tiến Thành (Dải 2)</th>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
+      <td>5,000</td>
+      <td>4,544</td>
+      <td>6.81</td>
+      <td>368.4</td>
+      <td>1.6</td>
+      <td>40.1</td>
+      <td>18.8</td>
     </tr>
     <tr>
       <th>Nguyễn Trịnh Quang (Dải 3)</th>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
-      <td>N/A</td>
+      <td>5,000</td>
+      <td>4,533</td>
+      <td>7.11</td>
+      <td>402.0</td>
+      <td>1.83</td>
+      <td>40.8</td>
+      <td>18.4</td>
     </tr>
   </tbody>
 </table></div></div>
@@ -860,13 +859,17 @@ song rồi gọi đó là wall-clock toàn hệ thống.</p>
     <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">owner</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">snapshot</span><span class="p">[</span><span class="s2">"owners"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
         <span class="n">measured</span> <span class="o">=</span> <span class="n">item</span><span class="p">[</span><span class="s2">"benchmark"</span><span class="p">]</span>
+        <span class="n">worker_s</span> <span class="o">=</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"measured_worker_seconds"</span><span class="p">)</span>
+        <span class="n">avg_ram</span> <span class="o">=</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"average_process_tree_rss_bytes"</span><span class="p">)</span>
+        <span class="n">peak_ram</span> <span class="o">=</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"peak_single_worker_rss_bytes"</span><span class="p">)</span>
+        <span class="n">cov_cnt</span> <span class="o">=</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coverage_count"</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"Thành viên"</span><span class="p">:</span> <span class="n">member_label</span><span class="p">(</span><span class="n">owner</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-                     <span class="s2">"Phiên kết thúc"</span><span class="p">:</span> <span class="n">measured</span><span class="p">[</span><span class="s2">"completed_sessions"</span><span class="p">],</span>
-                     <span class="s2">"Worker giây"</span><span class="p">:</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"measured_worker_seconds"</span><span class="p">),</span>
-                     <span class="s2">"ID có log"</span><span class="p">:</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coverage_count"</span><span class="p">),</span>
-                     <span class="s2">"RAM TB worker (byte)"</span><span class="p">:</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"average_process_tree_rss_bytes"</span><span class="p">),</span>
-                     <span class="s2">"Peak một worker (byte)"</span><span class="p">:</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"peak_single_worker_rss_bytes"</span><span class="p">),</span>
-                     <span class="s2">"End-to-end hệ thống"</span><span class="p">:</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"end_to_end_seconds"</span><span class="p">)})</span>
+                     <span class="s2">"Phiên kết thúc"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'completed_sessions'</span><span class="p">)</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'session_count'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                     <span class="s2">"Tổng giờ worker (gồm retry/delay)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">worker_s</span> <span class="o">/</span> <span class="mi">3600</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">worker_s</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"ID có log"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">cov_cnt</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cov_cnt</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"RAM TB (MB)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">avg_ram</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">avg_ram</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Peak RSS (MB)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">peak_ram</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1024</span> <span class="o">**</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">peak_ram</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+                     <span class="s2">"Môi trường"</span><span class="p">:</span> <span class="s2">"Colab CPU"</span> <span class="k">if</span> <span class="n">measured</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"all_sessions_colab"</span><span class="p">)</span> <span class="k">else</span> <span class="s2">"Khác"</span><span class="p">})</span>
     <span class="n">performance</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Thành viên"</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">performance</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">performance</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
 </pre></div>
@@ -879,11 +882,11 @@ song rồi gọi đó là wall-clock toàn hệ thống.</p>
     <tr style="text-align: right;">
       <th></th>
       <th>Phiên kết thúc</th>
-      <th>Worker giây</th>
+      <th>Tổng giờ worker (gồm retry/delay)</th>
       <th>ID có log</th>
-      <th>RAM TB worker (byte)</th>
-      <th>Peak một worker (byte)</th>
-      <th>End-to-end hệ thống</th>
+      <th>RAM TB (MB)</th>
+      <th>Peak RSS (MB)</th>
+      <th>Môi trường</th>
     </tr>
     <tr>
       <th>Thành viên</th>
@@ -898,30 +901,30 @@ song rồi gọi đó là wall-clock toàn hệ thống.</p>
   <tbody>
     <tr>
       <th>Phạm Minh Thông (Dải 1)</th>
-      <td>82</td>
-      <td>107066.82513</td>
-      <td>N/A</td>
-      <td>588164091.354049</td>
-      <td>737652736</td>
-      <td>N/A</td>
+      <td>82/86</td>
+      <td>29.74</td>
+      <td>4,972</td>
+      <td>560.9</td>
+      <td>703.5</td>
+      <td>Colab CPU</td>
     </tr>
     <tr>
       <th>Nguyễn Tiến Thành (Dải 2)</th>
-      <td>72</td>
-      <td>43163.759618</td>
-      <td>N/A</td>
-      <td>599118260.852989</td>
-      <td>724754432</td>
-      <td>N/A</td>
+      <td>72/73</td>
+      <td>11.99</td>
+      <td>4,925</td>
+      <td>571.4</td>
+      <td>691.2</td>
+      <td>Colab CPU</td>
     </tr>
     <tr>
       <th>Nguyễn Trịnh Quang (Dải 3)</th>
-      <td>95</td>
-      <td>56844.503865</td>
-      <td>N/A</td>
-      <td>583669197.027279</td>
-      <td>739586048</td>
-      <td>N/A</td>
+      <td>95/100</td>
+      <td>15.79</td>
+      <td>4,993</td>
+      <td>556.6</td>
+      <td>705.3</td>
+      <td>Colab CPU</td>
     </tr>
   </tbody>
 </table></div></div>
@@ -930,11 +933,7 @@ song rồi gọi đó là wall-clock toàn hệ thống.</p>
 trọng số giữa phiên. Peak một worker không chứng minh peak tổng RAM khi nhiều
 runtime hoạt động. <code class="docutils literal notranslate"><span class="pre">mean/p50/p95</span></code> trên Monitor là mẫu lượt xử lý gần đây có cache;
 không gọi đó là cold benchmark hay speedup đã chứng minh.</p>
-<p>Trước bản cuối còn cần: thời gian discovery; end-to-end có nguồn gốc; xác minh CPU
-và log bao phủ ba dải; dung lượng output thực; peak disk theo phạm vi đo; trung
-bình source trước/sau lọc và references. <code class="docutils literal notranslate"><span class="pre">initial_bytes</span></code> là kích thước thành viên
-archive <strong>giải nén trước lọc</strong>, không phải byte tải mạng nén. PDF-only cần cohort
-riêng, không đưa số 0 mặc định vào trung bình source trước lọc.</p>
+<p>Ghi chú phạm vi số liệu ở bảng trên: số liệu <code class="docutils literal notranslate"><span class="pre">ID</span> <span class="pre">có</span> <span class="pre">log</span></code> (<code class="docutils literal notranslate"><span class="pre">14.890</span> <span class="pre">/</span> <span class="pre">15.000</span></code> bài có log <code class="docutils literal notranslate"><span class="pre">requests-*.jsonl</span></code>; <code class="docutils literal notranslate"><span class="pre">110</span></code> ID còn lại đến từ cache đã xác minh trước đó hoặc phiên ngắt giữa chừng), <code class="docutils literal notranslate"><span class="pre">CPU</span> <span class="pre">Colab</span></code>, <code class="docutils literal notranslate"><span class="pre">RAM</span></code> (trung bình có trọng số theo <code class="docutils literal notranslate"><span class="pre">ram_byte_seconds</span> <span class="pre">/</span> <span class="pre">sample_seconds</span></code> và đỉnh RSS đơn worker) và dung lượng trung bình giải nén trước/sau lọc (<code class="docutils literal notranslate"><span class="pre">13.621</span></code> bài cùng cohort; <code class="docutils literal notranslate"><span class="pre">PDF-only</span></code> tách riêng) đều đã thu đầy đủ từ snapshot đóng băng; phần thời gian lịch giữa các phiên thủ công không gộp vào <code class="docutils literal notranslate"><span class="pre">worker-seconds</span></code>. <code class="docutils literal notranslate"><span class="pre">initial_bytes</span></code> là kích thước thành viên archive <strong>giải nén trước lọc</strong>, không phải byte tải mạng nén.</p>
 </section>
 <section id="thu-nghiem-s2-co-kiem-soat">
 <h2>1.6. Thử nghiệm S2 có kiểm soát<a class="headerlink" href="#thu-nghiem-s2-co-kiem-soat" title="Link to this heading">#</a></h2>
@@ -952,7 +951,11 @@ hiệu năng. Đây là thử nghiệm nhỏ, <strong>không phải benchmark cu
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<span class="n">probe_default</span> <span class="o">=</span> <span class="n">project</span> <span class="o">/</span> <span class="s2">"artifacts/M1_S2_CONTROLLED_RESULT_20261117.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1-s2-experiment.json"</span><span class="p">)</span>
+<span class="n">probe_candidates</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">project</span> <span class="o">/</span> <span class="s2">"book/m1_s2_experiment.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1_s2_experiment.json"</span><span class="p">),</span>
+    <span class="n">project</span> <span class="o">/</span> <span class="s2">"artifacts/M1_S2_CONTROLLED_RESULT_20261117.json"</span> <span class="k">if</span> <span class="n">project</span> <span class="k">else</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"m1-s2-experiment.json"</span><span class="p">),</span>
+<span class="p">]</span>
+<span class="n">probe_default</span> <span class="o">=</span> <span class="nb">next</span><span class="p">((</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">probe_candidates</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">is_file</span><span class="p">()),</span> <span class="n">probe_candidates</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
 <span class="n">probe_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"IDS_M1_S2_EXPERIMENT"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">probe_default</span><span class="p">)))</span>
 <span class="k">if</span> <span class="n">probe_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
     <span class="n">probe</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">probe_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
@@ -972,8 +975,69 @@ hiệu năng. Đây là thử nghiệm nhỏ, <strong>không phải benchmark cu
 </div>
 </details>
 <div class="cell_output docutils container">
-<p>Chưa cung cấp log thử nghiệm S2; không tự tạo kết quả minh họa.</p>
-</div>
+<p><strong>Thời điểm kết thúc phép thử:</strong> 2026-11-17T03:47:49.825136+00:00</p>
+<div class="output text_html"><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>Paper</th>
+      <th>Phương án</th>
+      <th>HTTP</th>
+      <th>References nhận</th>
+      <th>Lời gọi (s)</th>
+      <th>Snapshot hoàn chỉnh</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>2509.06047</td>
+      <td>page1000</td>
+      <td>429</td>
+      <td>N/A</td>
+      <td>0.269</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>2509.06047</td>
+      <td>details</td>
+      <td>200</td>
+      <td>47.0</td>
+      <td>0.395</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>2509.06047</td>
+      <td>page100</td>
+      <td>200</td>
+      <td>47.0</td>
+      <td>0.342</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>2509.06048</td>
+      <td>page100</td>
+      <td>429</td>
+      <td>N/A</td>
+      <td>0.125</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>2509.06048</td>
+      <td>details</td>
+      <td>429</td>
+      <td>N/A</td>
+      <td>0.133</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>2509.06048</td>
+      <td>page1000</td>
+      <td>429</td>
+      <td>N/A</td>
+      <td>0.125</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table></div></div>
 </div>
 <p>Khoảng nghỉ quota trước lời gọi không nằm trong cột thời gian lời gọi ở bảng này.
 Kết quả chỉ có thể xác nhận tính tương đương của snapshot thành công trong mẫu đã
@@ -1016,7 +1080,7 @@ từ cùng một repository chung của nhóm theo quy định đồ án.</p>
 </div>
 <script>
 (function() {
-  const steps = [{"ver": "v1–v2", "date": "02/11/2026", "dir": "Early Discovery", "title": "Khảo sát API & Phát hiện giới hạn offset 10.000", "detail": "arXiv Atom API trả HTTP 500 tại offset 10.000. Nhóm giữ nguyên log v2 để đối soát và thiết kế lại thuật toán chia shard theo tuần ở v3."}, {"ver": "v3 (Protocol 3)", "date": "13/11 – 16/11/2026", "dir": "m1-pilot-v3/ & m1-final-v3/", "title": "Manifest 15.000 ID & Pilot Gate 30 bài", "detail": "Xác minh manifest 15.000 ID (SHA-256: 721cab05206f...), vượt qua Pilot Gate 30 bài và chạy thu thập đợt chính trên Google Colab CPU."}, {"ver": "v4 (Protocol 4)", "date": "17/11 – 20/11/2026", "dir": "m1-team-v4/ (bundle 6ca65d5e → 9b4cfdb0)", "title": "Kiến trúc Bounded Workflow & Audit độc lập", "detail": "Nâng lên schema_version 4: tách io_worker/audit_service, lưu đủ references_all.json và provenance ngày nộp. Chốt xong Dải 1 (4.959 full_success, 37 verified_exception, 4 references_unavailable; 99,26% đủ nguồn TeX/Bib)."}, {"ver": "v4.1–v4.2", "date": "21/11/2026", "dir": "m1-team-v4/ (bundle 6ae98018 → 8924fa53)", "title": "Targeted Repair, S2 Wait-Cap & Xác minh rút bài Dải 3", "detail": "Thử nghiệm có kiểm soát 3 giờ thu hồi +264 bài S2, khôi phục 25/25 ngày arXiv Atom và xác minh 32/32 chứng từ rút bài trên Dải 3 (đạt 4.989/5.000 = 99,78% bài hoàn tất 100% nguồn TeX/Bib)."}, {"ver": "v4.3 (Hiện hành)", "date": "22/11/2026", "dir": "m1-team-v4/ (bundle a170ab88)", "title": "Hợp nhất Notebook Auto-Repair & Chạy bù Dải 2 + Dải 3", "detail": "Tự động chuyển tiếp workflow → repair trên cùng 1 notebook IDS13_M1_Colab.ipynb, chờ cooldown S2 tới 125s và fallback khi key bị 429. Đang chạy bù nguồn cho Dải 2 và references S2 cho Dải 3."}];
+  const steps = [{"ver": "v1–v2", "date": "02/11/2026", "dir": "Early Discovery", "title": "Khảo sát API & Phát hiện giới hạn offset 10.000", "detail": "arXiv Atom API trả HTTP 500 tại offset 10.000. Nhóm giữ nguyên log v2 để đối soát và thiết kế lại thuật toán chia shard theo tuần ở v3."}, {"ver": "v3 (Protocol 3)", "date": "13/11 – 16/11/2026", "dir": "m1-pilot-v3/ & m1-final-v3/", "title": "Manifest 15.000 ID & Pilot Gate 30 bài", "detail": "Xác minh manifest 15.000 ID (SHA-256: 721cab05206f...), vượt qua Pilot Gate 30 bài và chạy thu thập đợt chính trên Google Colab CPU."}, {"ver": "v4 (Protocol 4)", "date": "17/11 – 20/11/2026", "dir": "m1-team-v4/ (bundle 6ca65d5e → 9b4cfdb0)", "title": "Kiến trúc Bounded Workflow & Audit độc lập", "detail": "Nâng lên schema_version 4: tách io_worker/audit_service, lưu đủ references_all.json và provenance ngày nộp. Chốt xong Dải 1 (4.959 full_success, 37 verified_exception, 4 references_unavailable; 99,26% đủ nguồn TeX/Bib)."}, {"ver": "v4.1–v4.2", "date": "21/11/2026", "dir": "m1-team-v4/ (bundle 6ae98018 → 8924fa53)", "title": "Targeted Repair, S2 Wait-Cap & Xác minh rút bài Dải 3", "detail": "Thử nghiệm có kiểm soát 3 giờ thu hồi +264 bài S2, khôi phục 25/25 ngày arXiv Atom và xác minh 32/32 chứng từ rút bài trên Dải 3 (đạt 4.989/5.000 = 99,78% bài hoàn tất 100% nguồn TeX/Bib)."}, {"ver": "v4.3", "date": "22/11/2026", "dir": "m1-team-v4/ (bundle a170ab88 → 69413196afff)", "title": "Auto-Repair hợp nhất & Khởi chạy bù Dải 2 + Dải 3", "detail": "Tự động chuyển tiếp workflow → repair trên cùng notebook IDS13_M1_Colab.ipynb, chờ cooldown S2 tới 125s, thu thập bằng chứng rút bài trước audit và cô lập sai lệch repair plan cũ."}, {"ver": "v4.4 (Hoàn tất)", "date": "25/11 – 30/11/2026", "dir": "m1-team-v4/ (toàn nhóm 15.000 ID)", "title": "Chốt vận hành 3/3 dải (14.888 full_success · 101 rút bài · 11 S2 404)", "detail": "Hoàn tất kiểm toán độc lập đủ 15.000/15.000 ID (pending = 0): Dải 1 (4.959 đạt, 37 rút bài, 4 S2-404), Dải 2 (4.962 đạt, 35 rút bài, 3 S2-404, chốt 25/11) và Dải 3 (4.967 đạt, 29 rút bài, 4 S2-404, chốt 30/11)."}];
   const btnWrap = document.getElementById("ids13-tl-buttons");
   const box = document.getElementById("ids13-tl-box");
   function selectStep(idx) {
