@@ -2,9 +2,8 @@
 
 ## Phạm vi và trạng thái triển khai
 
-**Phạm vi vận hành hiện hành:** chạy riêng 5.000 ID của 23120364 trước; chưa
-triển khai mới cho Thành/Quang. Xem [biên bản cập nhật](M1_RELEASE_2026-11-13.md).
-15.000 ID vẫn là phạm vi cuối cùng của môn học, không phải phạm vi worker hiện tại.
+**Phạm vi vận hành giai đoạn phục hồi 13/11:** chạy riêng 5.000 ID của 23120364 trước khi mở rộng sang Thành/Quang (tài liệu lịch sử vận hành M1; cả 3/3 dải hiện đã chốt `operational_closed=True`).
+15.000 ID là phạm vi cuối cùng của môn học.
 
 Bản này sửa launcher, monitor, coordinator, checkpoint, I/O Drive và cách lấy
 ngày metadata/reference. Không thay đổi phạm vi 15.000 ID, không bỏ phiên bản,

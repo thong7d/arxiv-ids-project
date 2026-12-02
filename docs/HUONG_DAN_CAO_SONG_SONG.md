@@ -139,7 +139,7 @@ tải thành công; 429/timeout còn là pending. Bản ghi S2 toàn publication
 Giữ toàn bộ references trong `references_all.json`; `references.json` là view
 arXiv để làm M3. Không trộn các snapshot đang dở. M2/M3 và publisher vẫn là công
 việc tiếp theo: notebook này **không** tuyên bố đã hoàn thiện parser/model hay
-đã xuất bản dataset. Bộ nộp cuối có sáu bảng; xem `SPEC_AUDIT_2026-11-13.md`.
+đã xuất bản dataset. Bộ nộp cuối có sáu bảng theo đặc tả tại `docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md`.
 
 Hướng dẫn song song trước phiên bản này đã được lưu tại
 `artifacts/notebook-backups-20261113/` trên workspace, không phải code để chạy tiếp.

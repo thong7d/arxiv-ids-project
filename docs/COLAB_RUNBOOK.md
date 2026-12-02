@@ -60,7 +60,7 @@ Mỗi status phân biệt source success, references success, date coverage và 
 
 Discovery theo shard thu được 14.992 ID trong khoảng giao. Đối soát khoảng liên tháng theo ID cuối tháng thực tế quan sát `2508.21825` cho tổng 15.000 ID (5.000/người). Tám ID vắng trong search vẫn nằm trong manifest với `status=search_missing`; phải truy vấn trực tiếp khi crawl, không coi là metadata đã thu được hoặc tự kết luận bài bị xóa.
 
-`scripts/reconcile_manifest.py` chỉ dùng trước full crawl; đã lưu bản sao manifest/sidecar/campaign pilot có hậu tố `.before-gap-audit`, ghi `manifest-gap-migration.json` và xác minh 30 ID pilot không thay đổi. Không sửa manifest của một full campaign đang chạy.
+Bước đối soát manifest một lần trước full crawl đã lưu bản sao manifest/sidecar/campaign pilot có hậu tố `.before-gap-audit`, ghi `manifest-gap-migration.json` và xác minh 30 ID pilot không thay đổi. Không sửa manifest của một full campaign đang chạy.
 
 Bản sửa tải source giữ prefix khi đường truyền đứt, yêu cầu HTTP Range có kiểm tra Content-Range/validator. Nếu máy chủ trả 200 thay cho 206 thì ghi lại từ đầu, tuyệt đối không nối trùng prefix. Chỉ xuất source sau khi tải đủ và giải nén an toàn. Retry/delay vẫn thuộc thời gian đo; bản sửa này đang được kiểm chứng trên pilot, chưa phải kết quả benchmark cuối.
 

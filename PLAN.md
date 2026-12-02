@@ -1,6 +1,6 @@
 # Kế hoạch triển khai đồ án IDS – Nhóm 13
 
-> Đối chiếu đề trực tuyến ngày 13/11/2026: xem [SPEC_AUDIT](docs/SPEC_AUDIT_2026-11-13.md) và [hướng dẫn notebook độc lập](docs/HUONG_DAN_CAO_SONG_SONG.md). Những mốc tiến độ cũ phía dưới là lịch kế hoạch, không phải xác nhận đã làm xong. M1 protocol 4 bổ sung all-reference snapshots và metadata từng version; M2/M3 vẫn cần triển khai/kiểm chứng thực tế.
+> Đối chiếu đề trực tuyến: xem [MILESTONE_3_MATCHING_AND_SUBMISSION.md](docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md) và [hướng dẫn notebook độc lập](docs/HUONG_DAN_CAO_SONG_SONG.md). Toàn bộ 3 Milestone (M1, M2, M3) và bộ xuất 6 bảng Sharded Parquet đã được triển khai trên nhánh `main`.
 
 > Cập nhật 01/11/2026 theo giải đáp mới của giảng viên: benchmark cuối chạy **toàn bộ dữ liệu của nhóm trên Google Colab CPU**, gồm delay/retry. Được chia nhiều phiên với checkpoint và log từng phiên. Sample chỉ dùng pilot. Được crawl nhiều lượt; báo kết quả lượt đầu và sau phục hồi. Số bài thực tế lấy từ manifest discovery đã xác minh, không mặc định 15.000.
 >

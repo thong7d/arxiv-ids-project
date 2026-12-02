@@ -16,7 +16,7 @@ from .models import build_candidate_models, fit_model, rank_top5_predictions, sc
 def reciprocal_ranks(predictions_df: pd.DataFrame, k: int = 5) -> np.ndarray:
     """Compute per-query reciprocal rank at k.
 
-    Per SPEC_AUDIT_2026-11-13.md:
+    Per course specification:
     - All labeled entries are included in the denominator |Q|.
     - If groundtruth_arxiv_id is null or not found in cand_1..cand_k, score is 0.0.
     """
