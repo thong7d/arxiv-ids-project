@@ -266,6 +266,12 @@ def main() -> int:
         private=False,
         exist_ok=True,
     )
+    total_bytes = sum(t["bytes"] for t in summary["tables"].values())
+    print(
+        f"[UPLOAD] Uploading {total_bytes / (1024 * 1024):.1f} MB to "
+        f"https://huggingface.co/datasets/{args.repo_id} ...",
+        flush=True,
+    )
     api.upload_folder(
         repo_id=args.repo_id,
         repo_type="dataset",
