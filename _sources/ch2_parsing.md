@@ -9,25 +9,25 @@ kernelspec:
   name: python3
 ---
 
-# Chương 2: Phân tích Phân cấp & Chuẩn hóa (Milestone 2 — Parsing & Standardization)
+# Chương 2: phân tích phân cấp & chuẩn hóa (Milestone 2 — Parsing & Standardization)
 
-## 2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu
+## 2.1. Kiến trúc giải thuật phân tích cấu trúc tài liệu
 
 Pipeline phân tích cú pháp của nhóm (`src/ids_arxiv/parser/`) vận hành hoàn toàn offline trên **Google Colab CPU**, biến đổi kho mã nguồn `.tex`/`.bib` từ Milestone 1 thành cấu trúc cây phân cấp chuẩn hóa (`hierarchy.json`) và tệp trích dẫn hợp nhất (`refs.bib`):
 
-1. **Phát hiện Luồng Biên dịch Chính (`compilation_path.py`):**
+1. **Phát hiện luồng biên dịch chính (`compilation_path.py`):**
    - Đọc an toàn đa bảng mã (`utf-8-sig` → `cp1252` → `latin-1`), lọc bỏ comment `%` (bảo toàn `\%` và vùng nguyên văn `verbatim`/`\url`).
    - Chấm điểm tất định tìm tệp gốc (ưu tiên `\documentclass` chính, `\begin{document}`, bậc vào `in_degree == 0`, loại bỏ tệp con `subfiles`/`standalone` và các tệp nháp mồ côi).
    - Giải quyết đệ quy `\input` (cả dạng có ngoặc và cú pháp TeX cổ không ngoặc), `\include`, `\subfile`, `\import`/`\subimport` kèm chống chu trình (`include_cycle_detected`) và mở rộng có kiểm soát các macro cấu trúc/toán đơn giản ở preamble.
-2. **Dựng Cây Phân cấp Dual-Stack (`hierarchy_builder.py`):**
+2. **Dựng cây phân cấp Dual-Stack (`hierarchy_builder.py`):**
    - Tách biệt ngăn xếp đề mục (`heading_stack`: `document < part < chapter < section < subsection < subsubsection < paragraph < subparagraph`) và ngăn xếp môi trường đóng–mở (`env_stack`: `itemize`/`enumerate`/`description`, `item`, `abstract`, `acks`, `theorem`/`proof`) để văn bản sau `\end{itemize}` không bao giờ bị rò vào `\item` cuối.
    - **Nút lá (Smallest Elements):** chỉ gồm 3 loại `sentence`, `formula` và `figure` (trong đó mọi môi trường bảng `table`/`longtable` được quy về `kind="figure"` theo đúng đặc tả đề bài).
-   - **Loại trừ & Bao gồm:** cắt toàn bộ phần Tài liệu tham khảo (`thebibliography`, `\bibliography`, `\section*{References}`) khỏi cây `hierarchy.json`; giữ nguyên `Acknowledgements` và `Appendices` (kể cả `\section*`).
+   - **Loại trừ & bao gồm:** cắt toàn bộ phần Tài liệu tham khảo (`thebibliography`, `\bibliography`, `\section*{References}`) khỏi cây `hierarchy.json`; giữ nguyên `Acknowledgements` và `Appendices` (kể cả `\section*`).
    - **Bảo toàn lịch sử phiên bản rỗng:** các phiên bản `pdf_only` hoặc bị tác giả rút (`HTTP 404`) được giữ nguyên khóa phiên bản với ánh xạ rỗng (`"2": {}`) kèm `version_states`.
-3. **Chuẩn hóa Toán học & Tách câu có Che chắn (`normalizer.py`, `sentence_splitter.py`):**
+3. **Chuẩn hóa toán học & tách câu có che chắn (`normalizer.py`, `sentence_splitter.py`):**
    - Chuẩn hóa toàn bộ toán nội dòng (`\(...\)`, `\ensuremath{...}`) về `$...$` (phân biệt `\$` tiền tệ) và toán khối (`$$...$$`, `\[...\]`, `align`, `gather`, `eqnarray`...) về `\begin{equation}...\end{equation}` (phân biệt `\\[2pt]`).
    - Che placeholder cho `$...$`, `\cite`, `\ref`, `\url` và tách riêng `\footnote{...}` trước khi dọn lệnh bố cục rác (`\centering`, `[htpb]`, `\midrule`) và tách câu chống cắt nhầm viết tắt học thuật (`e.g.`, `i.e.`, `et al.`, `Fig.`, `Eq.`).
-4. **Bóc tách BibTeX 3 Tầng & Khử Trùng lặp 2 Cấp độ (`bib_extractor.py`, `deduplicator.py`):**
+4. **Bóc tách BibTeX 3 tầng & khử trùng lặp 2 cấp độ (`bib_extractor.py`, `deduplicator.py`):**
    - **Cấp độ 1 (References):** trích xuất theo 3 tầng ưu tiên từ `.bib` trong luồng biên dịch (`tier1_bib_raw`, tự động lọc bỏ các mục thừa không được `\cite`), khối `\bibitem[opt]{key}` (`tier2_bibitem`), và **phân tích trực tiếp mục References viết tay** dạng `\section*{References}` / `\section{Bibliography}` không dùng `.bib`/`\bibitem` (`tier3_manual`). Kho M1 loại trừ tệp biên dịch `.bbl` ngay từ khâu giải nén nhưng cơ chế 3 tầng ở M2 bảo đảm vẫn giữ nguyên nguồn trích dẫn mà không làm rớt bài. Sau đó gộp mục trùng theo `DOI` → `arXiv ID` → `Title + Author + Year`, **hợp nhất đầy đủ các trường (Field Unionization)** và đồng bộ lại toàn bộ lệnh `\cite{}` theo `key_map` từng phiên bản.
    - **Cấp độ 2 (Full-text & Merkle Subtree):** thực hiện **sau khi đã làm sạch và đồng bộ `\cite{}`**; băm nội dung SHA-256 cho nút lá/đề mục và băm Merkle từ dưới lên cho `list`/`item` kèm chỉ số lặp `occ_idx` để vừa khử trùng lặp xuyên phiên bản `v1..vN`, vừa giữ nguyên các câu giống nhau xuất hiện ở nhiều vị trí trong cùng một phiên bản.
 
@@ -77,7 +77,7 @@ else:
 
 ---
 
-## 2.2. Thống kê Độ phủ Phân tích & Hiệu quả Khử Trùng lặp 2 Cấp độ
+## 2.2. Thống kê độ phủ phân tích & hiệu quả khử trùng lặp 2 cấp độ
 
 ```{code-cell} python3
 :tags: [hide-input]
@@ -101,7 +101,7 @@ if m2_snap is not None:
 
 ---
 
-## 2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU
+## 2.3. Đánh giá hiệu năng thực nghiệm trên Google Colab CPU
 
 ```{code-cell} python3
 :tags: [hide-input]
@@ -114,7 +114,7 @@ if m2_snap is not None:
 
 ---
 
-## 2.4. Tổng hợp Thực nghiệm & Nhận xét Kiến trúc
+## 2.4. Tổng hợp thực nghiệm & nhận xét kiến trúc
 
 ```{code-cell} python3
 :tags: [hide-input]

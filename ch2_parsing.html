@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Chương 2: Phân tích Phân cấp &amp; Chuẩn hóa (Milestone 2 — Parsing &amp; Standardization) &#8212; Báo cáo Đồ án Nhập môn Khoa học Dữ liệu – Nhóm 13</title>
+    <title>Chương 2: phân tích phân cấp &amp; chuẩn hóa (Milestone 2 — Parsing &amp; Standardization) &#8212; Báo cáo Đồ án Nhập môn Khoa học Dữ liệu – Nhóm 13</title>
   
   
   
@@ -64,7 +64,7 @@
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="prev" title="Chương 1: Thu thập dữ liệu — Milestone 1" href="ch1_crawling.html" />
+    <link rel="prev" title="Chương 1: thu thập dữ liệu — Milestone 1" href="ch1_crawling.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
   <meta name="docsearch:version" content="" />
@@ -208,13 +208,13 @@
         <ul class="nav bd-sidenav bd-sidenav__home-link">
             <li class="toctree-l1">
                 <a class="reference internal" href="intro.html">
-                    Đồ án Nhập môn Khoa học Dữ liệu — Nhóm 13
+                    Đồ án nhập môn khoa học dữ liệu — Nhóm 13
                 </a>
             </li>
         </ul>
         <ul class="current nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="ch1_crawling.html">Chương 1: Thu thập dữ liệu — Milestone 1</a></li>
-<li class="toctree-l1 current active"><a class="current reference internal" href="#">Chương 2: Phân tích Phân cấp &amp; Chuẩn hóa (Milestone 2 — Parsing &amp; Standardization)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="ch1_crawling.html">Chương 1: thu thập dữ liệu — Milestone 1</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">Chương 2: phân tích phân cấp &amp; chuẩn hóa (Milestone 2 — Parsing &amp; Standardization)</a></li>
 </ul>
 
     </div>
@@ -397,7 +397,7 @@
               
 
 <div id="jb-print-docs-body" class="onlyprint">
-    <h1>Chương 2: Phân tích Phân cấp & Chuẩn hóa (Milestone 2 — Parsing & Standardization)</h1>
+    <h1>Chương 2: phân tích phân cấp & chuẩn hóa (Milestone 2 — Parsing & Standardization)</h1>
     <!-- Table of contents -->
     <div id="print-main-content">
         <div id="jb-print-toc">
@@ -407,10 +407,10 @@
             </div>
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc giải thuật phân tích cấu trúc tài liệu</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê độ phủ phân tích &amp; hiệu quả khử trùng lặp 2 cấp độ</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá hiệu năng thực nghiệm trên Google Colab CPU</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp thực nghiệm &amp; nhận xét kiến trúc</a></li>
 </ul>
             </nav>
         </div>
@@ -423,33 +423,33 @@
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="chuong-2-phan-tich-phan-cap-chuan-hoa-milestone-2-parsing-standardization">
-<h1>Chương 2: Phân tích Phân cấp &amp; Chuẩn hóa (Milestone 2 — Parsing &amp; Standardization)<a class="headerlink" href="#chuong-2-phan-tich-phan-cap-chuan-hoa-milestone-2-parsing-standardization" title="Link to this heading">#</a></h1>
+<h1>Chương 2: phân tích phân cấp &amp; chuẩn hóa (Milestone 2 — Parsing &amp; Standardization)<a class="headerlink" href="#chuong-2-phan-tich-phan-cap-chuan-hoa-milestone-2-parsing-standardization" title="Link to this heading">#</a></h1>
 <section id="kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">
-<h2>2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu<a class="headerlink" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu" title="Link to this heading">#</a></h2>
+<h2>2.1. Kiến trúc giải thuật phân tích cấu trúc tài liệu<a class="headerlink" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu" title="Link to this heading">#</a></h2>
 <p>Pipeline phân tích cú pháp của nhóm (<code class="docutils literal notranslate"><span class="pre">src/ids_arxiv/parser/</span></code>) vận hành hoàn toàn offline trên <strong>Google Colab CPU</strong>, biến đổi kho mã nguồn <code class="docutils literal notranslate"><span class="pre">.tex</span></code>/<code class="docutils literal notranslate"><span class="pre">.bib</span></code> từ Milestone 1 thành cấu trúc cây phân cấp chuẩn hóa (<code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>) và tệp trích dẫn hợp nhất (<code class="docutils literal notranslate"><span class="pre">refs.bib</span></code>):</p>
 <ol class="arabic simple">
-<li><p><strong>Phát hiện Luồng Biên dịch Chính (<code class="docutils literal notranslate"><span class="pre">compilation_path.py</span></code>):</strong></p>
+<li><p><strong>Phát hiện luồng biên dịch chính (<code class="docutils literal notranslate"><span class="pre">compilation_path.py</span></code>):</strong></p>
 <ul class="simple">
 <li><p>Đọc an toàn đa bảng mã (<code class="docutils literal notranslate"><span class="pre">utf-8-sig</span></code> → <code class="docutils literal notranslate"><span class="pre">cp1252</span></code> → <code class="docutils literal notranslate"><span class="pre">latin-1</span></code>), lọc bỏ comment <code class="docutils literal notranslate"><span class="pre">%</span></code> (bảo toàn <code class="docutils literal notranslate"><span class="pre">\%</span></code> và vùng nguyên văn <code class="docutils literal notranslate"><span class="pre">verbatim</span></code>/<code class="docutils literal notranslate"><span class="pre">\url</span></code>).</p></li>
 <li><p>Chấm điểm tất định tìm tệp gốc (ưu tiên <code class="docutils literal notranslate"><span class="pre">\documentclass</span></code> chính, <code class="docutils literal notranslate"><span class="pre">\begin{document}</span></code>, bậc vào <code class="docutils literal notranslate"><span class="pre">in_degree</span> <span class="pre">==</span> <span class="pre">0</span></code>, loại bỏ tệp con <code class="docutils literal notranslate"><span class="pre">subfiles</span></code>/<code class="docutils literal notranslate"><span class="pre">standalone</span></code> và các tệp nháp mồ côi).</p></li>
 <li><p>Giải quyết đệ quy <code class="docutils literal notranslate"><span class="pre">\input</span></code> (cả dạng có ngoặc và cú pháp TeX cổ không ngoặc), <code class="docutils literal notranslate"><span class="pre">\include</span></code>, <code class="docutils literal notranslate"><span class="pre">\subfile</span></code>, <code class="docutils literal notranslate"><span class="pre">\import</span></code>/<code class="docutils literal notranslate"><span class="pre">\subimport</span></code> kèm chống chu trình (<code class="docutils literal notranslate"><span class="pre">include_cycle_detected</span></code>) và mở rộng có kiểm soát các macro cấu trúc/toán đơn giản ở preamble.</p></li>
 </ul>
 </li>
-<li><p><strong>Dựng Cây Phân cấp Dual-Stack (<code class="docutils literal notranslate"><span class="pre">hierarchy_builder.py</span></code>):</strong></p>
+<li><p><strong>Dựng cây phân cấp Dual-Stack (<code class="docutils literal notranslate"><span class="pre">hierarchy_builder.py</span></code>):</strong></p>
 <ul class="simple">
 <li><p>Tách biệt ngăn xếp đề mục (<code class="docutils literal notranslate"><span class="pre">heading_stack</span></code>: <code class="docutils literal notranslate"><span class="pre">document</span> <span class="pre">&lt;</span> <span class="pre">part</span> <span class="pre">&lt;</span> <span class="pre">chapter</span> <span class="pre">&lt;</span> <span class="pre">section</span> <span class="pre">&lt;</span> <span class="pre">subsection</span> <span class="pre">&lt;</span> <span class="pre">subsubsection</span> <span class="pre">&lt;</span> <span class="pre">paragraph</span> <span class="pre">&lt;</span> <span class="pre">subparagraph</span></code>) và ngăn xếp môi trường đóng–mở (<code class="docutils literal notranslate"><span class="pre">env_stack</span></code>: <code class="docutils literal notranslate"><span class="pre">itemize</span></code>/<code class="docutils literal notranslate"><span class="pre">enumerate</span></code>/<code class="docutils literal notranslate"><span class="pre">description</span></code>, <code class="docutils literal notranslate"><span class="pre">item</span></code>, <code class="docutils literal notranslate"><span class="pre">abstract</span></code>, <code class="docutils literal notranslate"><span class="pre">acks</span></code>, <code class="docutils literal notranslate"><span class="pre">theorem</span></code>/<code class="docutils literal notranslate"><span class="pre">proof</span></code>) để văn bản sau <code class="docutils literal notranslate"><span class="pre">\end{itemize}</span></code> không bao giờ bị rò vào <code class="docutils literal notranslate"><span class="pre">\item</span></code> cuối.</p></li>
 <li><p><strong>Nút lá (Smallest Elements):</strong> chỉ gồm 3 loại <code class="docutils literal notranslate"><span class="pre">sentence</span></code>, <code class="docutils literal notranslate"><span class="pre">formula</span></code> và <code class="docutils literal notranslate"><span class="pre">figure</span></code> (trong đó mọi môi trường bảng <code class="docutils literal notranslate"><span class="pre">table</span></code>/<code class="docutils literal notranslate"><span class="pre">longtable</span></code> được quy về <code class="docutils literal notranslate"><span class="pre">kind=&quot;figure&quot;</span></code> theo đúng đặc tả đề bài).</p></li>
-<li><p><strong>Loại trừ &amp; Bao gồm:</strong> cắt toàn bộ phần Tài liệu tham khảo (<code class="docutils literal notranslate"><span class="pre">thebibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\bibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\section*{References}</span></code>) khỏi cây <code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>; giữ nguyên <code class="docutils literal notranslate"><span class="pre">Acknowledgements</span></code> và <code class="docutils literal notranslate"><span class="pre">Appendices</span></code> (kể cả <code class="docutils literal notranslate"><span class="pre">\section*</span></code>).</p></li>
+<li><p><strong>Loại trừ &amp; bao gồm:</strong> cắt toàn bộ phần Tài liệu tham khảo (<code class="docutils literal notranslate"><span class="pre">thebibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\bibliography</span></code>, <code class="docutils literal notranslate"><span class="pre">\section*{References}</span></code>) khỏi cây <code class="docutils literal notranslate"><span class="pre">hierarchy.json</span></code>; giữ nguyên <code class="docutils literal notranslate"><span class="pre">Acknowledgements</span></code> và <code class="docutils literal notranslate"><span class="pre">Appendices</span></code> (kể cả <code class="docutils literal notranslate"><span class="pre">\section*</span></code>).</p></li>
 <li><p><strong>Bảo toàn lịch sử phiên bản rỗng:</strong> các phiên bản <code class="docutils literal notranslate"><span class="pre">pdf_only</span></code> hoặc bị tác giả rút (<code class="docutils literal notranslate"><span class="pre">HTTP</span> <span class="pre">404</span></code>) được giữ nguyên khóa phiên bản với ánh xạ rỗng (<code class="docutils literal notranslate"><span class="pre">&quot;2&quot;:</span> <span class="pre">{}</span></code>) kèm <code class="docutils literal notranslate"><span class="pre">version_states</span></code>.</p></li>
 </ul>
 </li>
-<li><p><strong>Chuẩn hóa Toán học &amp; Tách câu có Che chắn (<code class="docutils literal notranslate"><span class="pre">normalizer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">sentence_splitter.py</span></code>):</strong></p>
+<li><p><strong>Chuẩn hóa toán học &amp; tách câu có che chắn (<code class="docutils literal notranslate"><span class="pre">normalizer.py</span></code>, <code class="docutils literal notranslate"><span class="pre">sentence_splitter.py</span></code>):</strong></p>
 <ul class="simple">
 <li><p>Chuẩn hóa toàn bộ toán nội dòng (<code class="docutils literal notranslate"><span class="pre">\(...\)</span></code>, <code class="docutils literal notranslate"><span class="pre">\ensuremath{...}</span></code>) về <code class="docutils literal notranslate"><span class="pre">$...$</span></code> (phân biệt <code class="docutils literal notranslate"><span class="pre">\$</span></code> tiền tệ) và toán khối (<code class="docutils literal notranslate"><span class="pre">$$...$$</span></code>, <code class="docutils literal notranslate"><span class="pre">\[...\]</span></code>, <code class="docutils literal notranslate"><span class="pre">align</span></code>, <code class="docutils literal notranslate"><span class="pre">gather</span></code>, <code class="docutils literal notranslate"><span class="pre">eqnarray</span></code>…) về <code class="docutils literal notranslate"><span class="pre">\begin{equation}...\end{equation}</span></code> (phân biệt <code class="docutils literal notranslate"><span class="pre">\\[2pt]</span></code>).</p></li>
 <li><p>Che placeholder cho <code class="docutils literal notranslate"><span class="pre">$...$</span></code>, <code class="docutils literal notranslate"><span class="pre">\cite</span></code>, <code class="docutils literal notranslate"><span class="pre">\ref</span></code>, <code class="docutils literal notranslate"><span class="pre">\url</span></code> và tách riêng <code class="docutils literal notranslate"><span class="pre">\footnote{...}</span></code> trước khi dọn lệnh bố cục rác (<code class="docutils literal notranslate"><span class="pre">\centering</span></code>, <code class="docutils literal notranslate"><span class="pre">[htpb]</span></code>, <code class="docutils literal notranslate"><span class="pre">\midrule</span></code>) và tách câu chống cắt nhầm viết tắt học thuật (<code class="docutils literal notranslate"><span class="pre">e.g.</span></code>, <code class="docutils literal notranslate"><span class="pre">i.e.</span></code>, <code class="docutils literal notranslate"><span class="pre">et</span> <span class="pre">al.</span></code>, <code class="docutils literal notranslate"><span class="pre">Fig.</span></code>, <code class="docutils literal notranslate"><span class="pre">Eq.</span></code>).</p></li>
 </ul>
 </li>
-<li><p><strong>Bóc tách BibTeX 3 Tầng &amp; Khử Trùng lặp 2 Cấp độ (<code class="docutils literal notranslate"><span class="pre">bib_extractor.py</span></code>, <code class="docutils literal notranslate"><span class="pre">deduplicator.py</span></code>):</strong></p>
+<li><p><strong>Bóc tách BibTeX 3 tầng &amp; khử trùng lặp 2 cấp độ (<code class="docutils literal notranslate"><span class="pre">bib_extractor.py</span></code>, <code class="docutils literal notranslate"><span class="pre">deduplicator.py</span></code>):</strong></p>
 <ul class="simple">
 <li><p><strong>Cấp độ 1 (References):</strong> trích xuất theo 3 tầng ưu tiên từ <code class="docutils literal notranslate"><span class="pre">.bib</span></code> trong luồng biên dịch (<code class="docutils literal notranslate"><span class="pre">tier1_bib_raw</span></code>, tự động lọc bỏ các mục thừa không được <code class="docutils literal notranslate"><span class="pre">\cite</span></code>), khối <code class="docutils literal notranslate"><span class="pre">\bibitem[opt]{key}</span></code> (<code class="docutils literal notranslate"><span class="pre">tier2_bibitem</span></code>), và <strong>phân tích trực tiếp mục References viết tay</strong> dạng <code class="docutils literal notranslate"><span class="pre">\section*{References}</span></code> / <code class="docutils literal notranslate"><span class="pre">\section{Bibliography}</span></code> không dùng <code class="docutils literal notranslate"><span class="pre">.bib</span></code>/<code class="docutils literal notranslate"><span class="pre">\bibitem</span></code> (<code class="docutils literal notranslate"><span class="pre">tier3_manual</span></code>). Kho M1 loại trừ tệp biên dịch <code class="docutils literal notranslate"><span class="pre">.bbl</span></code> ngay từ khâu giải nén nhưng cơ chế 3 tầng ở M2 bảo đảm vẫn giữ nguyên nguồn trích dẫn mà không làm rớt bài. Sau đó gộp mục trùng theo <code class="docutils literal notranslate"><span class="pre">DOI</span></code> → <code class="docutils literal notranslate"><span class="pre">arXiv</span> <span class="pre">ID</span></code> → <code class="docutils literal notranslate"><span class="pre">Title</span> <span class="pre">+</span> <span class="pre">Author</span> <span class="pre">+</span> <span class="pre">Year</span></code>, <strong>hợp nhất đầy đủ các trường (Field Unionization)</strong> và đồng bộ lại toàn bộ lệnh <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code> theo <code class="docutils literal notranslate"><span class="pre">key_map</span></code> từng phiên bản.</p></li>
 <li><p><strong>Cấp độ 2 (Full-text &amp; Merkle Subtree):</strong> thực hiện <strong>sau khi đã làm sạch và đồng bộ <code class="docutils literal notranslate"><span class="pre">\cite{}</span></code></strong>; băm nội dung SHA-256 cho nút lá/đề mục và băm Merkle từ dưới lên cho <code class="docutils literal notranslate"><span class="pre">list</span></code>/<code class="docutils literal notranslate"><span class="pre">item</span></code> kèm chỉ số lặp <code class="docutils literal notranslate"><span class="pre">occ_idx</span></code> để vừa khử trùng lặp xuyên phiên bản <code class="docutils literal notranslate"><span class="pre">v1..vN</span></code>, vừa giữ nguyên các câu giống nhau xuất hiện ở nhiều vị trí trong cùng một phiên bản.</p></li>
@@ -513,7 +513,7 @@
 </section>
 <hr class="docutils" />
 <section id="thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">
-<h2>2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ<a class="headerlink" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do" title="Link to this heading">#</a></h2>
+<h2>2.2. Thống kê độ phủ phân tích &amp; hiệu quả khử trùng lặp 2 cấp độ<a class="headerlink" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do" title="Link to this heading">#</a></h2>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -779,7 +779,7 @@
 </section>
 <hr class="docutils" />
 <section id="danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">
-<h2>2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU<a class="headerlink" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu" title="Link to this heading">#</a></h2>
+<h2>2.3. Đánh giá hiệu năng thực nghiệm trên Google Colab CPU<a class="headerlink" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu" title="Link to this heading">#</a></h2>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -839,7 +839,7 @@
 </section>
 <hr class="docutils" />
 <section id="tong-hop-thuc-nghiem-nhan-xet-kien-truc">
-<h2>2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc<a class="headerlink" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc" title="Link to this heading">#</a></h2>
+<h2>2.4. Tổng hợp thực nghiệm &amp; nhận xét kiến trúc<a class="headerlink" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc" title="Link to this heading">#</a></h2>
 <div class="cell tag_hide-input docutils container">
 <details class="admonition hide above-input">
 <summary aria-label="Toggle hidden content">
@@ -943,7 +943,7 @@
       <i class="fa-solid fa-angle-left"></i>
       <div class="prev-next-info">
         <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Chương 1: Thu thập dữ liệu — Milestone 1</p>
+        <p class="prev-next-title">Chương 1: thu thập dữ liệu — Milestone 1</p>
       </div>
     </a>
 </div>
@@ -964,10 +964,10 @@
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc Giải thuật Phân tích Cấu trúc Tài liệu</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê Độ phủ Phân tích &amp; Hiệu quả Khử Trùng lặp 2 Cấp độ</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá Hiệu năng Thực nghiệm trên Google Colab CPU</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp Thực nghiệm &amp; Nhận xét Kiến trúc</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#kien-truc-giai-thuat-phan-tich-cau-truc-tai-lieu">2.1. Kiến trúc giải thuật phân tích cấu trúc tài liệu</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#thong-ke-do-phu-phan-tich-hieu-qua-khu-trung-lap-2-cap-do">2.2. Thống kê độ phủ phân tích &amp; hiệu quả khử trùng lặp 2 cấp độ</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#danh-gia-hieu-nang-thuc-nghiem-tren-google-colab-cpu">2.3. Đánh giá hiệu năng thực nghiệm trên Google Colab CPU</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tong-hop-thuc-nghiem-nhan-xet-kien-truc">2.4. Tổng hợp thực nghiệm &amp; nhận xét kiến trúc</a></li>
 </ul>
   </nav></div>
 

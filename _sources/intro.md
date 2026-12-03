@@ -1,4 +1,4 @@
-# Đồ án Nhập môn Khoa học Dữ liệu — Nhóm 13
+# Đồ án nhập môn khoa học dữ liệu — Nhóm 13
 
 **Chủ đề:** arXiv Project — Thu thập mã nguồn LaTeX, Phân tích cú pháp phân cấp và Pipeline Machine Learning Ghép nối Trích dẫn  
 **Học phần:** Nhập môn Khoa học Dữ liệu — Khoa Công nghệ Thông tin, Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
@@ -22,7 +22,7 @@ Nhóm 13 thực hiện thu thập và xử lý **15.000 bài báo arXiv** trong 
 Báo cáo kỹ thuật này tổng hợp thiết kế hệ thống, thống kê thực nghiệm và đánh giá hiệu năng trên môi trường Google Colab CPU theo từng giai đoạn của đồ án:
 
 - **Chương 1 — Thu thập dữ liệu (Milestone 1):** Kiến trúc crawler tuân thủ quy tắc arXiv và Semantic Scholar, cơ chế kiểm định và đối soát toàn bộ 15.000 ID, xử lý ngoại lệ rút bài/S2 404 và thống kê benchmark trên Colab CPU.
-- **Chương 2 — Phân tích phân cấp và Chuẩn hóa (Milestone 2):** Giải thuật xác định luồng biên dịch đa tệp LaTeX, dựng cây phân cấp tài liệu (`hierarchy.json`), chuẩn hóa toán học, bóc tách BibTeX (`refs.bib`), khử trùng lặp 2 cấp độ và đánh giá hiệu năng trên 15.000 bài báo.
+- **Chương 2 — Phân tích phân cấp và chuẩn hóa (Milestone 2):** Giải thuật xác định luồng biên dịch đa tệp LaTeX, dựng cây phân cấp tài liệu (`hierarchy.json`), chuẩn hóa toán học, bóc tách BibTeX (`refs.bib`), khử trùng lặp 2 cấp độ và đánh giá hiệu năng trên 15.000 bài báo.
 
 Toàn bộ bảng số liệu và biểu đồ trong báo cáo được sinh tự động từ các tệp snapshot thực nghiệm bằng mã nguồn Python trong quá trình biên dịch Jupyter Book.
 
