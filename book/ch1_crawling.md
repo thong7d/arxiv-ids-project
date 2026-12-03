@@ -200,6 +200,11 @@ trọng số giữa phiên. Peak một worker không chứng minh peak tổng RA
 runtime hoạt động. `mean/p50/p95` trên Monitor là mẫu lượt xử lý gần đây có cache;
 không gọi đó là cold benchmark hay speedup đã chứng minh.
 
+**Phân tích nguyên nhân tổng giờ worker cao hơn mức tham khảo (`7–8 giờ / 5.000 ID`):**
+- **Thời gian xử lý mỗi lượt thực tế rất thấp:** Theo log `requests-*.jsonl`, thời gian trung bình mỗi lượt thử (`mean_attempt_seconds`) chỉ đạt **0.77 giây** (Dải 1: `134,998` lượt), **0.78 giây** (Dải 2: `54,214` lượt) và **1.70 giây** (Dải 3: `33,414` lượt).
+- **Phần lớn thời gian nằm ở chờ giới hạn tốc độ, cooldown 429 và các đợt `repair`:** Tổng giờ worker (`29.74h` / `11.99h` / `15.79h`) bao gồm toàn bộ thời gian ngủ tuân thủ `>= 3.0s` của arXiv, chờ cooldown **HTTP 429 của Semantic Scholar (`60–125 giây/lần`)**, cùng nhiều đợt `repair` bổ sung cho các bài thiếu ngày/trích dẫn.
+- **Bao gồm cả tác vụ kiểm định và I/O Drive FUSE:** Các phiên đo đồng thời tính cả thời gian xác minh bằng chứng rút bài (`arxiv.org/abs/<id>vN`), kiểm tra hash SHA-256, đọc lại xác nhận (`readback`) và ghi checkpoint lên Google Drive FUSE.
+
 Ghi chú phạm vi số liệu ở bảng trên: số liệu `ID có log` (`14.890 / 15.000` bài có log `requests-*.jsonl`; `110` ID còn lại đến từ cache đã xác minh trước đó hoặc phiên ngắt giữa chừng), `CPU Colab`, `RAM` (trung bình có trọng số theo `ram_byte_seconds / sample_seconds` và đỉnh RSS đơn worker) và dung lượng trung bình giải nén trước/sau lọc (`13.621` bài cùng cohort; `PDF-only` tách riêng) đều đã thu đầy đủ từ snapshot đóng băng; phần thời gian lịch giữa các phiên thủ công không gộp vào `worker-seconds`. `initial_bytes` là kích thước thành viên archive **giải nén trước lọc**, không phải byte tải mạng nén.
 
 ## 1.6. Thử nghiệm S2 có kiểm soát
