@@ -1,13 +1,13 @@
-# HƯỚNG DẪN CHI TIẾT DÀNH CHO THÀNH VIÊN NHÓM 13
+# Hướng dẫn CHI tiết dành CHO Thành viên Nhóm 13
 
 > Cập nhật 01/11/2026: dùng [COLAB_RUNBOOK.md](COLAB_RUNBOOK.md) cho workflow crawl tập trung. Không chạy ba crawler độc lập để vượt rate limit. Benchmark cuối phải đo toàn bộ nhóm trên Colab CPU, gồm delay/retry, được chia nhiều phiên có log. Các số lượng bài và tỷ lệ tiết kiệm dung lượng chưa đo trong hướng dẫn cũ không phải kết quả thực nghiệm.
-**(TỪ THIẾT LẬP BAN ĐẦU ĐẾN HOÀN THÀNH PHASE 2 — CRAWLING)**
+**(Từ thiết lập BAN đầu đến hoàn Thành Phase 2 — Crawling)**
 
 Tài liệu này hướng dẫn chi tiết từng bước cho **Nguyễn Tiến Thành** và **Nguyễn Trịnh Quang** (hoặc bất kỳ thành viên nào tham gia dự án) từ lúc clone repository đến khi chạy hoàn thành Phase 2 (thu thập dữ liệu thô và kiểm định dữ liệu).
 
 ---
 
-## 📌 PHẦN 1: DẢI ID BÀI BÁO VÀ PHÂN CÔNG TRÁCH NHIỆM
+## 📌 Phần 1: dải ID bài báo và phân công trách nhiệm
 
 Theo phân công trên Google Sheet và cấu hình tại `configs/members.csv`:
 
@@ -19,12 +19,12 @@ Theo phân công trên Google Sheet và cấu hình tại `configs/members.csv`:
 
 > **Nguyên tắc cốt lõi:**
 > 1. Dùng chung 1 codebase duy nhất tại repo: `thong7d/arxiv-ids-project`.
-> 2. Dữ liệu thô và dữ liệu Parquet tuyệt đối **KHÔNG commit lên Git** (đã được cấu hình tự động trong `.gitignore`).
+> 2. Dữ liệu thô và dữ liệu Parquet tuyệt đối **Không commit lên Git** (đã được cấu hình tự động trong `.gitignore`).
 > 3. Cuối kỳ, mỗi bạn sẽ xuất 6 bảng Parquet **chỉ chứa các bài báo trong dải ID của riêng mình** để nộp lên Hugging Face cá nhân.
 
 ---
 
-## 🛠️ PHẦN 2: THIẾT LẬP MÔI TRƯỜNG TỪ ĐẦU (STEP-BY-STEP)
+## 🛠️ Phần 2: thiết lập môi trường từ đầu (STEP-BY-STEP)
 
 ### Bước 2.1: Clone repository và tạo nhánh làm việc riêng
 Mở PowerShell hoặc Terminal trên máy tính của bạn:
@@ -44,7 +44,7 @@ git checkout -b feature/m3-matching
 
 ---
 
-### Bước 2.2: Cài đặt Python 3.11 và môi trường ảo (.venv)
+### Bước 2.2: cài đặt Python 3.11 và môi trường ảo (.venv)
 
 Khuyên dùng công cụ **`uv`** (cực nhanh, tự động cài Python 3.11 nếu máy chưa có):
 
@@ -64,7 +64,7 @@ pip install -e .
 
 ---
 
-### Bước 2.3: Thiết lập API Key & Biến môi trường
+### Bước 2.3: thiết lập API Key & biến môi trường
 Copy file `.env.example` thành `.env` trên máy cá nhân:
 ```powershell
 copy .env.example .env
@@ -76,7 +76,7 @@ Mở file `.env` và điền:
 
 ---
 
-### Bước 2.4: Chạy kiểm thử xác nhận môi trường hoạt động tốt
+### Bước 2.4: chạy kiểm thử xác nhận môi trường hoạt động tốt
 Chạy lệnh sau để đảm bảo 100% schemas và tests nền tảng đã chạy sạch:
 ```powershell
 pytest tests/
@@ -85,7 +85,7 @@ pytest tests/
 
 ---
 
-## 🔍 PHẦN 3: KHÁM PHÁ DẢI ID & SINH MANIFEST (PHASE 1)
+## 🔍 Phần 3: khám phá dải ID & SINH manifest (Phase 1)
 
 Để nạp dải ID của 3 thành viên, kiểm tra chống overlap và sinh danh sách công việc:
 
@@ -98,7 +98,7 @@ python -m ids_arxiv discover
 
 ---
 
-## 📥 PHẦN 4: CHẠY THU THẬP DỮ LIỆU (PHASE 2 — CRAWLING)
+## 📥 Phần 4: chạy THU thập dữ liệu (Phase 2 — Crawling)
 
 Hệ thống crawler đã được tích hợp sẵn các tiêu chuẩn kỹ thuật:
 - **Nghi thức arXiv API:** Giãn cách tối thiểu 3 giây; vẫn có thể gặp lỗi mạng hoặc giới hạn từ dịch vụ và cần retry có log.
@@ -106,7 +106,7 @@ Hệ thống crawler đã được tích hợp sẵn các tiêu chuẩn kỹ thu
 - **Figure Stripping:** Lọc ảnh/binary, giữ mã LaTeX `figure`; tỷ lệ tiết kiệm chỉ được báo sau khi đo trên corpus thực tế.
 - **Checkpoint & Resume:** Nếu đang chạy mà bị mất mạng hoặc tắt máy, bạn chỉ cần gõ lại lệnh; hệ thống sẽ bỏ qua các bài đã xong và chạy tiếp tục.
 
-### 4.1. Chạy thử nghiệm Pilot 10 bài theo dải cá nhân (Khuyên làm trước)
+### 4.1. Chạy thử nghiệm Pilot 10 bài theo dải cá nhân (khuyên làm trước)
 Mỗi thành viên gõ đúng lệnh theo MSSV của mình để cào thử 10 bài đầu tiên trong dải được cấp:
 
 - **Nếu bạn là Thông (23120364):**
@@ -127,7 +127,7 @@ Mỗi thành viên gõ đúng lệnh theo MSSV của mình để cào thử 10 b
 ### 4.2. Chạy thu thập dữ liệu đầy đủ cho dải cá nhân
 Khi đã quen thuộc với cấu trúc dữ liệu và muốn cào toàn bộ dải bài được giao:
 
-- **Dành cho Thông (số bài chốt bằng discovery: `2508.17872` → `2509.01046`):**
+- **Dành cho Thông (số bài chốt bằng Discovery: `2508.17872` → `2509.01046`):**
   ```powershell
   python -m ids_arxiv crawl --student-id 23120364 --output data/raw --resume
   ```
@@ -158,7 +158,7 @@ data/raw/
 
 ---
 
-## ✅ PHẦN 5: KIỂM ĐỊNH TÍNH TOÀN VẸN DỮ LIỆU (DATA VALIDATION)
+## ✅ Phần 5: kiểm định tính toàn vẹn dữ liệu (Data Validation)
 
 Sau khi chạy xong crawler (dù là chạy pilot hay chạy full), bạn bắt buộc phải chạy lệnh kiểm định để đảm bảo dữ liệu tuân thủ 100% quy định của giảng viên:
 
@@ -173,18 +173,18 @@ python -m ids_arxiv validate --stage raw --path data/raw
 
 ---
 
-## 🎯 PHẦN 6: CÔNG VIỆC TIẾP THEO CHO TỪNG THÀNH VIÊN
+## 🎯 Phần 6: công việc tiếp THEO CHO từng Thành viên
 
 Sau khi đã hoàn thành các bước trên và có dữ liệu thô:
 
-### Dành cho Thành (Phụ trách Phase 3 — Milestone 2: Parsing):
+### Dành cho Thành (phụ trách Phase 3 — Milestone 2: Parsing):
 - Mở xem cấu trúc bài báo mẫu tại [tests/fixtures/synthetic_paper/](../tests/fixtures/synthetic_paper/).
 - Nhiệm vụ tiếp theo: Xây dựng module parser tại `src/ids_arxiv/parser/` để:
   1. Đệ quy tìm file TeX chính (`\documentclass`), lần theo `\input` và `\include`.
   2. Bóc tách cây phân cấp tài liệu (`hierarchy.json`) và bóc tách `\bibitem` thành BibTeX (`refs.bib`).
   3. Khử trùng lặp nội dung toàn văn giữa các phiên bản.
 
-### Dành cho Quang (Phụ trách Phase 5 — Milestone 3: Labeling & ML):
+### Dành cho Quang (phụ trách Phase 5 — Milestone 3: Labeling & ML):
 - Nhiệm vụ tiếp theo:
   1. Chọn ra **6 bài báo** trong dải ID của mình (5 bài chính thức + 1 dự phòng) có chứa trích dẫn để gán nhãn thủ công (Manual Labeling) $\ge 20$ cặp khớp chuẩn.
   2. Thiết kế các luật gán nhãn tự động bằng heuristic/regex ($\ge 10\%$ số bài báo).

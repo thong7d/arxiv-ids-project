@@ -9,7 +9,7 @@ kernelspec:
   name: python3
 ---
 
-# Chương 1: Thu thập dữ liệu — Milestone 1
+# Chương 1: thu thập dữ liệu — Milestone 1
 
 ## 1.1. Phạm vi và tình trạng báo cáo
 
@@ -130,7 +130,7 @@ if snapshot is not None:
 Mẫu số tỉ lệ tải đạt là toàn bộ ID được giao. Dải chưa audit chỉ có tiến độ crawler,
 không phải kết quả kiểm định của hợp đồng dữ liệu hiện tại.
 
-### Thống kê dung lượng và references
+### Thống kê dung lượng và References
 
 Các số đo sau chỉ có khi thu marker từ corpus đã đóng băng sau audit. Trung bình
 source trước/sau dùng cùng cohort bài có đủ số đo giải nén cho mọi version; không
@@ -167,7 +167,7 @@ if snapshot is not None:
 TeX/Bib không được gọi là tổng storage output; dung lượng JSON, log, checkpoint và
 filesystem phải được đo riêng. N/A nghĩa chưa thu số đo, không phải giá trị bằng 0.
 
-## 1.5. Benchmark và phạm vi đo
+## 1.5. Benchmark và Phạm vi đo
 
 Benchmark cuối phải bao phủ toàn bộ nhóm trên Colab CPU, tính delay, retry và
 backoff; nhiều phiên giữ log để đối chiếu. Snapshot phân biệt tổng worker-seconds
@@ -262,7 +262,7 @@ ngoại lệ S2 và phép đo chưa có, không dùng tests xanh làm bằng ch�
 Jupyter Book (`thong7d.github.io/arxiv-ids-project/`) được biên dịch và phát hành
 từ cùng một repository chung của nhóm theo quy định đồ án.
 
-## 1.8. Lịch sử phiên bản, các mốc Checkpoint & Quyết định thiết kế
+## 1.8. Lịch sử phiên bản, các mốc Checkpoint & quyết định thiết kế
 
 ```{code-cell} python3
 :tags: [hide-input]

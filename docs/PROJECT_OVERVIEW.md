@@ -1,33 +1,33 @@
-# TỔNG QUAN ĐỒ ÁN MÔN HỌC: NHẬP MÔN KHOA HỌC DỮ LIỆU (INTRO TO DATA SCIENCE)
+# Tổng QUAN đồ án môn học: nhập môn KHOA học dữ liệu (INTRO TO Data Science)
 **Chủ đề:** arXiv Project — Thu thập, Tiền xử lý phân cấp dữ liệu LaTeX & Xây dựng Pipeline Machine Learning Ghép nối Trích dẫn (Reference Matching)
-**Khoa/Trường:** Khoa Công nghệ Thông tin - Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (FIT - HCMUS)
+**Khoa/trường:** Khoa Công nghệ Thông tin - Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM (FIT - HCMUS)
 
 ---
 
-## 1. MỤC TIÊU DỰ ÁN VÀ BỨC TRANH TOÀN CẢNH (BIG PICTURE)
+## 1. Mục tiêu dự án và bức TRANH toàn cảnh (BIG picture)
 
 Đồ án mô phỏng toàn bộ quy trình thực tế của một Kỹ sư / Nhà khoa học Dữ liệu (Data Scientist / Data Engineer) xử lý dữ liệu phi cấu trúc quy mô lớn:
 1. **Thu thập dữ liệu thô (Data Crawling - M1):** Thu thập toàn văn mã nguồn LaTeX (`.tex`, `.bib`) của tất cả các phiên bản của các bài báo arXiv được phân công, cùng metadata bài báo và metadata danh sách trích dẫn ngoại vi từ Semantic Scholar API.
-2. **Tiền xử lý & Phân cấp dữ liệu (Hierarchical Parsing & Standardization - M2):** Phân tích mã nguồn LaTeX đa file, bóc tách cấu trúc cây tài liệu (Document Tree Hierarchy), chuẩn hóa cú pháp toán học, lọc nhiễu, chuyển đổi `\bibitem` thành BibTeX, và khử trùng lặp (Deduplication) 2 cấp độ (toàn văn & trích dẫn).
-3. **Pipeline Học máy Ghép nối Trích dẫn (Reference Matching Pipeline - M3):** Mô hình hóa bài toán ghép nối (Entity Resolution / Reference Matching) giữa các trích dẫn BibTeX trích xuất được từ bài báo với kho ID arXiv từ Semantic Scholar. Xây dựng bộ dữ liệu gán nhãn, trích đặc trưng, huấn luyện mô hình xếp hạng/phân loại, đánh giá theo độ đo Mean Reciprocal Rank (MRR).
-4. **Phát hành Dữ liệu & Báo cáo:** Xuất bản dataset hoàn chỉnh gồm 6 bảng Parquet lên Hugging Face, xuất bản báo cáo tương tác bằng Jupyter Book trên GitHub Pages, và bảo vệ kết quả bằng Poster (khổ A2 dọc) tại Poster Session.
+2. **Tiền xử lý & phân cấp dữ liệu (Hierarchical Parsing & Standardization - M2):** Phân tích mã nguồn LaTeX đa file, bóc tách cấu trúc cây tài liệu (Document Tree Hierarchy), chuẩn hóa cú pháp toán học, lọc nhiễu, chuyển đổi `\bibitem` thành BibTeX, và khử trùng lặp (Deduplication) 2 cấp độ (toàn văn & trích dẫn).
+3. **Pipeline học máy ghép nối trích dẫn (Reference Matching Pipeline - M3):** Mô hình hóa bài toán ghép nối (Entity Resolution / Reference Matching) giữa các trích dẫn BibTeX trích xuất được từ bài báo với kho ID arXiv từ Semantic Scholar. Xây dựng bộ dữ liệu gán nhãn, trích đặc trưng, huấn luyện mô hình xếp hạng/phân loại, đánh giá theo độ đo Mean Reciprocal Rank (MRR).
+4. **Phát hành dữ liệu & báo cáo:** Xuất bản dataset hoàn chỉnh gồm 6 bảng Parquet lên Hugging Face, xuất bản báo cáo tương tác bằng Jupyter Book trên GitHub Pages, và bảo vệ kết quả bằng Poster (khổ A2 dọc) tại Poster Session.
 
 ---
 
-## 2. CÁC HẠN MỤC NỘP BÀI VÀ QUY ĐỊNH (DEADLINES & SUBMISSION CHANNELS)
+## 2. Các hạn mục nộp bài và QUY định (deadlines & Submission channels)
 
 Theo thông báo từ hệ thống Moodle FIT-HCMUS:
 
 | Hạng mục bài tập Moodle | Link Moodle | Đối tượng nộp | Định dạng & Yêu cầu cụ thể |
 |:---|:---|:---|:---|
 | **Đồ án: Jupyter Book** | [Assign ID 129042](https://courses.fit.hcmus.edu.vn/mod/assign/view.php?id=129042) | **Đại diện mỗi nhóm** | - Nộp link **GitHub Pages (`github.io`)** đến Jupyter Book tương ứng với **Milestone 1 và Milestone 2**.<br>- **Lưu ý quan trọng:** Cho phép cập nhật/chỉnh sửa nội dung sau hạn nộp phần này và trước hạn nộp Poster, miễn là đường link Jupyter Book không đổi (đây là bài nộp đốc thúc tiến độ). |
-| **Đồ án: Hugging Face Dataset** | [Assign ID 129043](https://courses.fit.hcmus.edu.vn/mod/assign/view.php?id=129043) | **TỪNG THÀNH VIÊN** *(Bắt buộc mỗi cá nhân tự nộp)* | - **Mỗi thành viên tự upload phần dữ liệu được phân công của mình** và tạo thành dataset riêng dưới tài khoản Hugging Face cá nhân.<br>- Định dạng chuẩn: Sharded Parquet (6 bảng) đúng schema M3.<br>- Dán link chia sẻ công khai (public URL) của dataset cá nhân vào textbox. |
+| **Đồ án: Hugging Face Dataset** | [Assign ID 129043](https://courses.fit.hcmus.edu.vn/mod/assign/view.php?id=129043) | **Từng Thành viên** *(Bắt buộc mỗi cá nhân tự nộp)* | - **Mỗi thành viên tự upload phần dữ liệu được phân công của mình** và tạo thành dataset riêng dưới tài khoản Hugging Face cá nhân.<br>- Định dạng chuẩn: Sharded Parquet (6 bảng) đúng schema M3.<br>- Dán link chia sẻ công khai (public URL) của dataset cá nhân vào textbox. |
 | **Đồ án: Poster báo cáo** | [Assign ID 129044](https://courses.fit.hcmus.edu.vn/mod/assign/view.php?id=129044) | **Đại diện mỗi nhóm** | - Nộp 1 file PPTX chứa poster 1 trang đơn.<br>- Định dạng: **Khổ A2 dọc (Portrait A2)**.<br>- Đặt tên file đúng chuẩn: `<ID nhóm>.pptx` (ví dụ: `Nhom01.pptx` theo ID đăng ký).<br>- Sau khi duyệt, nhóm in poster ra giấy và thuyết trình tại buổi Poster Session cuối kỳ. |
 | **Kho ID phân công** | Sheet đăng ký nhóm (cột H - K) | **Từng cá nhân** | - Khoảng ID bài báo arXiv được phân công riêng cho từng cá nhân (cột H - K trên sheet đăng ký).<br>- Giúp độc lập tiến độ và tránh rủi ro phát sinh khi nhóm thay đổi thành viên. |
 
 ---
 
-## 3. CẤU TRÚC KHO LƯU TRỮ VÀ TÀI NGUYÊN (REPOSITORIES ARCHITECTURE)
+## 3. Cấu trúc KHO lưu trữ và tài nguyên (repositories architecture)
 
 Dự án yêu cầu quản lý phân tách rõ ràng giữa mã nguồn và báo cáo:
 
@@ -50,10 +50,10 @@ graph TD
     end
 ```
 
-### 3.1. Repository Mã nguồn (Shared Group Repository)
+### 3.1. Repository mã nguồn (Shared Group Repository)
 - **Tính chất:** Duy nhất 1 repository GitHub public cho cả nhóm suốt toàn bộ đồ án.
 - **Lịch sử commit:** Mang tính chất tích lũy (cumulative history), ghi nhận đầy đủ tiến trình đóng góp của từng thành viên.
-- **Nội dung:** Chỉ chứa source code (`.py`, `.ipynb`), `requirements.txt`, và `README.md`. **TUYỆT ĐỐI KHÔNG commit file dữ liệu thô, file nén tar.gz, hoặc file binary nặng lên Git repo.**
+- **Nội dung:** Chỉ chứa source code (`.py`, `.ipynb`), `requirements.txt`, và `README.md`. **Tuyệt đối không commit file dữ liệu thô, file nén tar.gz, hoặc file binary nặng lên Git repo.**
 - **Cấu trúc thư mục chuẩn:**
   ```text
   <group-repo>/
@@ -63,7 +63,7 @@ graph TD
   |-- README.md
   ```
 
-### 3.2. Repository Báo cáo (Jupyter Book Repository)
+### 3.2. Repository báo cáo (Jupyter Book Repository)
 - Tách biệt hoàn toàn với repo code.
 - Kích hoạt GitHub Pages để xuất bản website dạng sách (`https://<username>.github.io/<repo>/`).
 - M1 tạo chương 1; M2 bổ sung chương 2 vào cùng cuốn sách này.
@@ -71,7 +71,7 @@ graph TD
 
 ---
 
-## 4. TỔNG HỢP 3 MILESTONE
+## 4. Tổng hợp 3 Milestone
 
 ```mermaid
 flowchart LR

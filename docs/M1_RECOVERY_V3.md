@@ -16,7 +16,7 @@ Trong giai đoạn thử riêng Thông, **không khởi chạy thêm hai dải k
 Mỗi runtime có limiter riêng, không có khóa/quota phân tán giữa ba Colab.
 Một API key S2 dùng chung vẫn chia sẻ quota dù các tài khoản Colab khác nhau.
 
-## Nguyên nhân đã xác minh
+## Nguyên nhân đã xác Minh
 
 - Monitor cũ nhìn PID/thư mục `/proc`, nên zombie/PID được tái sử dụng hoặc
   PID ở runtime khác có thể bị báo xanh sai.

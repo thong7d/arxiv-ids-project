@@ -1,10 +1,10 @@
-# MILESTONE 2: PHÂN TÍCH CÚ PHÁP PHÂN CẤP VÀ CHUẨN HÓA DỮ LIỆU
-**(HIERARCHICAL PARSING AND STANDARDIZATION)**
-**Tài liệu đặc tả chi tiết & Hướng dẫn kỹ thuật thực hiện**
+# Milestone 2: phân tích cú pháp phân cấp và chuẩn hóa dữ liệu
+**(Hierarchical Parsing AND Standardization)**
+**Tài liệu đặc tả chi tiết & hướng dẫn kỹ thuật thực hiện**
 
 ---
 
-## 1. MỤC TIÊU VÀ NHIỆM VỤ CỦA MILESTONE 2
+## 1. Mục tiêu và nhiệm vụ của Milestone 2
 
 Chuyển đổi dữ liệu thô (mã nguồn LaTeX của M1) thành cấu trúc dữ liệu bán cấu trúc có phân cấp, được làm sạch, chuẩn hóa và khử trùng lặp:
 1. **Multi-file Gathering:** Xác định luồng biên dịch chính (main compilation path) và dựng cây nhúng file qua `\input`, `\include`. Bỏ qua file rác không được biên dịch.
@@ -13,9 +13,9 @@ Chuyển đổi dữ liệu thô (mã nguồn LaTeX của M1) thành cấu trúc
    - Nút gốc: Tài liệu (Document).
    - Nút trung gian: Chương (Chapter), Mục (Section), Tiểu mục (Subsection), Đoạn văn (Paragraph), Danh sách (`itemize`/`enumerate`).
    - Nút lá (Smallest Elements): Câu văn (Sentence), Công thức khối (Block Formula), Hình ảnh/Bảng biểu (Figure/Table).
-   - **Bỏ qua phần Tài liệu tham khảo** (`\bibliography`, `thebibliography`).
-   - **Bắt buộc giữ lại Lời cảm ơn (Acknowledgements) và Phụ lục (Appendices).**
-4. **Chuẩn hóa & Làm sạch (Standardization & Cleanup):**
+   - **Bỏ qua phần tài liệu tham khảo** (`\bibliography`, `thebibliography`).
+   - **Bắt buộc giữ lại lời cảm ơn (Acknowledgements) và phụ lục (Appendices).**
+4. **Chuẩn hóa & làm sạch (Standardization & Cleanup):**
    - Loại bỏ các lệnh định dạng thừa (`\centering`, `\midrule`, `[htpb]`, ...).
    - Chuẩn hóa toán học: Inline math về dạng `$...$`, Block math về dạng `\begin{equation}...\end{equation}`.
    - Bóc tách và chuyển đổi `\bibitem` thành cấu trúc chuẩn BibTeX.
@@ -27,7 +27,7 @@ Chuyển đổi dữ liệu thô (mã nguồn LaTeX của M1) thành cấu trúc
 
 ---
 
-## 2. QUY TRÌNH XỬ LÝ (PIPELINE ARCHITECTURE)
+## 2. Quy trình xử lý (Pipeline architecture)
 
 ```mermaid
 flowchart TD
@@ -56,7 +56,7 @@ flowchart TD
 
 ---
 
-## 3. CHI TIẾT CÁC QUY TẮC PHÂN TÍCH CÚ PHÁP (PARSING RULES)
+## 3. Chi tiết các QUY tắc phân tích cú pháp (Parsing RULES)
 
 ### 3.1. Tìm kiếm file chính (Main Compilation Path)
 - Nhiều bài báo tách thành nhiều file: `main.tex`, `intro.tex`, `methods.tex`, `macros.tex`.
@@ -79,15 +79,15 @@ flowchart TD
 Các nút tận cùng của cây phân cấp bắt buộc phải là 1 trong 3 loại:
 1. **Câu văn (Sentences):** Văn bản thông thường được phân tách thành từng câu bởi dấu chấm kết thúc câu (`.`), có tính đến việc tránh tách nhầm tại các chữ viết tắt phổ biến (như `e.g.`, `i.e.`, `et al.`, `Fig.`, `Eq.`).
 2. **Công thức toán dạng khối (Block Formulas):** Toàn bộ nội dung nằm trong `\begin{equation}...\end{equation}`, `\begin{align}...\end{align}`, `\begin{gather}...\end{gather}`, hoặc cặp `$$...$$`.
-3. **Hình ảnh và Bảng biểu (Figures & Tables):** Toàn bộ khối `\begin{figure}...\end{figure}` và `\begin{table}...\end{table}`. (Đề bài quy định rõ: Table cũng được xem là một dạng Figure ở bước này).
+3. **Hình ảnh và bảng biểu (Figures & Tables):** Toàn bộ khối `\begin{figure}...\end{figure}` và `\begin{table}...\end{table}`. (Đề bài quy định rõ: Table cũng được xem là một dạng Figure ở bước này).
 
 ### 3.4. Danh mục loại trừ và bắt buộc bao gồm (Exclusions & Inclusions)
-- ❌ **LOẠI TRỪ:** Phần Tài liệu tham khảo (`\begin{thebibliography}...\end{thebibliography}` hoặc lệnh gọi `\bibliography{...}`) **KHÔNG** được đưa vào cây phân cấp `hierarchy.json`. Phần này được xử lý độc lập sang file `refs.bib`.
-- ✅ **BẮT BUỘC BAO GỒM:** Lời cảm ơn (Acknowledgements) và Phụ lục (Appendices) — kể cả khi chúng được đặt bằng lệnh không đánh số `\section*{Acknowledgements}` hoặc `\appendix`.
+- ❌ **Loại trừ:** Phần Tài liệu tham khảo (`\begin{thebibliography}...\end{thebibliography}` hoặc lệnh gọi `\bibliography{...}`) **KHÔNG** được đưa vào cây phân cấp `hierarchy.json`. Phần này được xử lý độc lập sang file `refs.bib`.
+- ✅ **Bắt buộc BAO gồm:** Lời cảm ơn (Acknowledgements) và Phụ lục (Appendices) — kể cả khi chúng được đặt bằng lệnh không đánh số `\section*{Acknowledgements}` hoặc `\appendix`.
 
 ---
 
-## 4. CHUẨN HÓA VÀ LÀM SẠCH (STANDARDIZATION)
+## 4. Chuẩn hóa và làm sạch (Standardization)
 
 ### 4.1. Dọn dẹp mã LaTeX (LaTeX Cleanup)
 Loại bỏ triệt để các thẻ điều khiển định dạng giao diện không mang ý nghĩa ngữ nghĩa nội dung:
@@ -108,7 +108,7 @@ Loại bỏ triệt để các thẻ điều khiển định dạng giao diện 
   \end{equation}
   ```
 
-### 4.3. Chuyển đổi `\bibitem` thành BibTeX
+### 4.3. Chuyển đổi `\bibitem` Thành BibTeX
 - Nếu bài báo không có sẵn file `.bib` mà định nghĩa trích dẫn bằng khối `\bibitem{key} Author, "Title", Year...` trong file `.tex`:
   - Dùng Regular Expressions để bóc tách: Citation Key, Tác giả, Tiêu đề bài báo, Năm xuất bản, Tạp chí/Hội nghị.
   - Chuyển đổi thành cấu trúc BibTeX chuẩn:
@@ -123,9 +123,9 @@ Loại bỏ triệt để các thẻ điều khiển định dạng giao diện 
 
 ---
 
-## 5. CƠ CHẾ KHỬ TRÙNG LẶP 2 CẤP ĐỘ (TWO-LEVEL DEDUPLICATION)
+## 5. Cơ chế khử trùng lặp 2 cấp độ (TWO-LEVEL Deduplication)
 
-### 5.1. Cấp độ 1: Khử trùng lặp Trích dẫn (Reference Deduplication)
+### 5.1. Cấp độ 1: khử trùng lặp trích dẫn (Reference Deduplication)
 - **Bối cảnh:** Giữa các phiên bản (`v1`, `v2`, ...) hoặc bên trong cùng một phiên bản, có thể có nhiều mục trích dẫn trỏ đến cùng một tài liệu gốc nhưng mang key khác nhau (ví dụ: `vaswani2017attention` và `attention_nips`).
 - **Xử lý:**
   1. Phát hiện trùng lặp dựa trên so khớp tiêu đề (`title`) và tác giả (`author`).
@@ -133,16 +133,16 @@ Loại bỏ triệt để các thẻ điều khiển định dạng giao diện 
   3. Cập nhật lại toàn bộ các lệnh trích dẫn trong văn bản (ví dụ: đổi `\cite{attention_nips}` thành `\cite{vaswani2017attention}`).
   4. **Hợp nhất trường dữ liệu (Field Unionization):** Nếu entry A có `year, journal` nhưng thiếu `doi`, còn entry B có `doi`, entry đại diện cuối cùng phải chứa hợp tất cả các trường: `author, title, year, journal, doi`. Tuyệt đối không chọn 1 bản ghi và vứt bỏ bản ghi kia.
 
-### 5.2. Cấp độ 2: Khử trùng lặp Nội dung Toàn văn (Full-text Content Deduplication)
+### 5.2. Cấp độ 2: khử trùng lặp nội dung toàn văn (Full-text Content Deduplication)
 - **Bối cảnh:** Khi một bài báo cập nhật từ `v1` lên `v2`, đa số các câu văn hoặc đoạn văn không hề thay đổi.
 - **Xử lý:**
-  1. Việc so khớp nội dung (Full-text match) phải được thực hiện **SAU KHI ĐÃ LÀM SẠCH (after cleanup)** để loại bỏ sai lệch do khoảng trắng hoặc định dạng.
+  1. Việc so khớp nội dung (Full-text match) phải được thực hiện **Sau KHI đã làm sạch (after Cleanup)** để loại bỏ sai lệch do khoảng trắng hoặc định dạng.
   2. Nếu một phần tử văn bản (leaf sentence hoặc component) ở `v2` giống hệt nội dung ở `v1`, phần tử này được gán **cùng một ID duy nhất** trong từ điển `elements`.
   3. Cây `hierarchy` của từng phiên bản sẽ trỏ đến cùng `element_id` này, loại bỏ hoàn toàn sự dư thừa dữ liệu.
 
 ---
 
-## 6. ĐẶC TẢ ĐỊNH DẠNG ĐẦU RA CỦA MILESTONE 2
+## 6. Đặc tả định dạng đầu RA của Milestone 2
 
 Mỗi bài báo trong corpus tạo ra 2 tệp đầu ra thay thế cho thư mục mã nguồn thô:
 
@@ -186,23 +186,23 @@ Chứa toàn bộ các mục BibTeX đã được hợp nhất, dọn sạch và
 
 ---
 
-## 7. YÊU CẦU BÁO CÁO JUPYTER BOOK CHO MILESTONE 2
+## 7. Yêu cầu báo cáo Jupyter Book CHO Milestone 2
 
 Biên soạn thêm **Chương 2** vào cùng Jupyter Book đã nộp ở Milestone 1.
 
-### 7.1. Trình bày Giải thuật & Kỹ thuật
+### 7.1. Trình bày giải thuật & kỹ thuật
 - Cơ chế phát hiện luồng biên dịch chính và giải quyết cây liên kết đa file.
 - Logic phân tích cây phân cấp từ mã nguồn LaTeX.
 - Quy trình làm sạch, chuẩn hóa toán học và bóc tách `\bibitem`.
 - Giải thuật khử trùng lặp 2 cấp độ.
 
-### 7.2. Báo cáo Thống kê Xử lý
+### 7.2. Báo cáo thống kê xử lý
 - Tỷ lệ phân tích cú pháp thành công trên toàn bộ kho bài báo.
 - Số lượng phần tử trung bình của cây tài liệu trên mỗi bài.
 - Tổng số phần tử văn bản trước và sau khi khử trùng lặp (tính tỷ lệ giảm thiểu % redundancy).
 - Số lượng mục trích dẫn BibTeX trước và sau khi khử trùng lặp.
 
-### 7.3. Phân tích Hiệu năng (Google Colab CPU)
+### 7.3. Phân tích hiệu năng (Google Colab CPU)
 - Thời gian chạy đo đạc từ đầu đến cuối (End-to-end Wall Time).
 - Thời gian xử lý trung bình trên 1 bài báo (giây/bài).
 - Bộ nhớ RAM tiêu thụ tối đa (Peak RAM).
@@ -210,7 +210,7 @@ Biên soạn thêm **Chương 2** vào cùng Jupyter Book đã nộp ở Milesto
 
 ---
 
-## 8. TIÊU CHÍ ĐÁNH GIÁ (GRADING RUBRIC)
+## 8. Tiêu chí đánh giá (grading rubric)
 - **Hierarchical Parser:** Độ chính xác trong phát hiện file chính, dựng cấu trúc cây chuẩn theo từng cấp bậc.
 - **Standardization & Deduplication:** Làm sạch triệt để mã LaTeX, chuẩn hóa toán học, khử trùng lặp chính xác cả ở cấp trích dẫn (đồng bộ `\cite`) và cấp toàn văn.
 - **Parser's Performance:** Tối ưu tốc độ xử lý, tiết kiệm RAM trên Colab CPU.

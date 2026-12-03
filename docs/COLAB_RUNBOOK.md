@@ -70,7 +70,7 @@ ETag là validator opaque, không được suy diễn thành checksum body chỉ
 
 HTTP 429 được chờ tối thiểu 60 giây hoặc lâu hơn theo Retry-After. Pilot được resume tối đa ba lượt trong một worker, chờ giữa lượt được đo bằng session riêng; nếu vẫn không đạt gate thì dừng để audit, không đổi lỗi thành success. Full chỉ được mở khi gate đạt; thành công toàn bộ thì chạy validation riêng trước tổng hợp.
 
-## Cách báo benchmark
+## Cách báo Benchmark
 
 - Runtime: tổng thời gian đo được của các phiên, bao gồm request, download, xử lý, rate limiting, retry/backoff và ghi checkpoint. Báo riêng thời gian lịch giữa phiên và thao tác thiết lập thủ công.
 - RAM: tổng RSS process tree trong phiên; peak lấy max qua phiên, mean có trọng số theo thời gian. RSS có thể tính lặp shared pages; ghi rõ đây là RSS, không tuyên bố PSS.
@@ -79,6 +79,6 @@ HTTP 429 được chờ tối thiểu 60 giây hoặc lâu hơn theo Retry-After
 - Khi bị ngắt cứng: file heartbeat là cận dưới thời gian đã đo đến lần ghi cuối; báo khả năng thiếu đoạn ngắn cuối phiên, không tự tạo log.
 - Báo coverage lượt đầu và sau recovery theo publication duy nhất, không lấy số attempts làm số bài.
 
-## Điều kiện hoàn thành M1
+## Điều kiện hoàn Thành M1
 
 Manifest đúng ranges và checksum; mỗi assigned ID có record hoặc lỗi giải thích được; mọi version được kiểm tra; không có binary; references/date coverage báo riêng; full benchmark có log Colab; số liệu Book sinh từ artifact đã đo. Lỗi hợp lệ như PDF-only vẫn cần được giữ trong mẫu số corpus.

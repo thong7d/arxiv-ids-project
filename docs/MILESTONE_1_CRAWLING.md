@@ -1,13 +1,13 @@
-# MILESTONE 1: THU THẬP DỮ LIỆU (DATA CRAWLING)
-**Tài liệu đặc tả chi tiết & Hướng dẫn kỹ thuật thực hiện**
+# Milestone 1: THU thập dữ liệu (Data Crawling)
+**Tài liệu đặc tả chi tiết & hướng dẫn kỹ thuật thực hiện**
 
 ---
 
-## 1. MỤC TIÊU VÀ NHIỆM VỤ CỦA MILESTONE 1
+## 1. Mục tiêu và nhiệm vụ của Milestone 1
 
 Xây dựng kho ngữ liệu thô (Raw Corpus) phục vụ toàn bộ đồ án:
 1. Xác định và quản lý danh sách các bài báo arXiv được phân công cá nhân (dựa trên cột H - K trên sheet đăng ký nhóm).
-2. Tải toàn bộ mã nguồn toàn văn LaTeX (Full-text LaTeX Sources) cho **TẤT CẢ các phiên bản (versions: v1, v2, ...)** của từng bài báo.
+2. Tải toàn bộ mã nguồn toàn văn LaTeX (Full-text LaTeX Sources) cho **Tất cả các phiên bản (versions: v1, v2, ...)** của từng bài báo.
 3. **Lọc bỏ triệt để file hình ảnh/binary** để tối ưu dung lượng lưu trữ, chỉ giữ lại mã nguồn văn bản (`.tex`, `.bib`, v.v.).
 4. Thu thập siêu dữ liệu bài báo (`metadata.json`).
 5. Truy vấn danh sách trích dẫn và định danh arXiv của các bài báo trích dẫn qua **Semantic Scholar API** (`references.json`).
@@ -15,7 +15,7 @@ Xây dựng kho ngữ liệu thô (Raw Corpus) phục vụ toàn bộ đồ án:
 
 ---
 
-## 2. QUY TRÌNH THU THẬP CHI TIẾT (STEP-BY-STEP WORKFLOW)
+## 2. Quy trình THU thập CHI tiết (STEP-BY-STEP workflow)
 
 ```mermaid
 flowchart TD
@@ -44,17 +44,17 @@ flowchart TD
 
 ---
 
-## 3. CÁC ĐIỂM KỸ THUẬT QUAN TRỌNG & LỖI CẦN TRÁNH (CRITICAL PITFALLS)
+## 3. Các điểm kỹ thuật QUAN trọng & lỗi cần tránh (critical pitfalls)
 
 ### 3.1. Điểm truy cập tải mã nguồn & Nghi thức cào dữ liệu (Rate Limiting)
 - **Tải nguồn qua Mirror chuyên dụng:** Phải dùng endpoint `https://export.arxiv.org/src/{arxiv_id}` (ví dụ: `https://export.arxiv.org/src/2310.12345v1`).
-- ⚠️ **CẢNH BÁO:** **TUYỆT ĐỐI KHÔNG cào dữ liệu trực tiếp từ domain `arxiv.org`**. Hành vi cào dữ liệu từ trang chính sẽ lập tức kích hoạt tường lửa chống bot và gây khóa địa chỉ IP (HTTP 403 Forbidden).
+- ⚠️ **Cảnh báo:** **Tuyệt đối không cào dữ liệu trực tiếp từ domain `arxiv.org`**. Hành vi cào dữ liệu từ trang chính sẽ lập tức kích hoạt tường lửa chống bot và gây khóa địa chỉ IP (HTTP 403 Forbidden).
 - **Quy tắc lịch sự (API Etiquette):**
   - Giãn cách tối thiểu **3 giây giữa hai request liên tiếp** (`time.sleep(3)`).
   - Chỉ chạy trên **đơn kết nối (single connection / 1 thread)** khi truy vấn arXiv.
   - Luôn đính kèm `User-Agent` mô tả rõ danh tính (ví dụ: `User-Agent: FIT-HCMUS-DataScience-Project/1.0 (contact: student@fit.hcmus.edu.vn)`).
 
-### 3.2. Lưu ý về thư viện `arxiv.py` (Phiên bản 2025–2026)
+### 3.2. Lưu ý về thư viện `arxiv.py` (phiên bản 2025–2026)
 - Thư viện `arxiv.py` từ bản 4.0.0 (tháng 5/2026) đã gỡ bỏ hoàn toàn cú pháp cũ `search.results()` và các phương thức `Result.download_pdf()`, `Result.download_source()`.
 - **Cú pháp chuẩn:**
   ```python
@@ -91,9 +91,9 @@ flowchart TD
 
 ---
 
-## 4. THU THẬP TRÍCH DẪN QUA SEMANTIC SCHOLAR API
+## 4. Thu thập trích dẫn QUA Semantic Scholar API
 
-### 4.1. Endpoint và Tham số
+### 4.1. Endpoint và tham số
 - **Endpoint:** `https://api.semanticscholar.org/graph/v1/paper/arXiv:{arxiv_id}`
 - **Tham số `fields` cần lấy:** `references,references.externalIds,references.title,references.year,references.authors`
 - **Ví dụ gọi API bằng Python:**
@@ -133,7 +133,7 @@ flowchart TD
 
 ---
 
-## 5. ĐẶC TẢ CẤU TRÚC DỮ LIỆU ĐẦU RA (CORPUS CONVENTION)
+## 5. Đặc tả cấu trúc dữ liệu đầu RA (corpus convention)
 
 Mỗi bài báo được lưu trữ trong một thư mục riêng biệt đặt tên theo định dạng chuẩn `"yymm-id"` (ví dụ: ID `2310.12345` -> tên thư mục `2310-12345`):
 
@@ -191,26 +191,26 @@ Là một `dict` với **key** là arXiv ID (theo định dạng `"yymm-id"`, v�
 
 ---
 
-## 6. YÊU CẦU BÁO CÁO JUPYTER BOOK CHO MILESTONE 1
+## 6. Yêu cầu báo cáo Jupyter Book CHO Milestone 1
 
 Phần báo cáo M1 tạo thành **Chương 1** của Jupyter Book chung của nhóm. Tất cả số liệu, biểu đồ phải được sinh động bằng code Python chạy trong quá trình build Jupyter Book.
 
-### 6.1. Báo cáo Thống kê Dữ liệu (Data Statistics)
-1. **Số lượng & Tỷ lệ thành công:**
+### 6.1. Báo cáo thống kê dữ liệu (Data Statistics)
+1. **Số lượng & tỷ lệ Thành công:**
    - Tổng số bài báo trong tập được giao.
    - Số bài thu thập thành công trọn vẹn (mã nguồn, metadata, trích dẫn).
    - Tỷ lệ thành công toàn diện (Overall Success Rate %).
    - Thống kê các trường hợp đặc biệt (ví dụ: bài chỉ có PDF, bài thiếu nguồn).
-2. **Kích thước file & Hiệu quả lọc ảnh:**
+2. **Kích thước file & hiệu quả lọc ảnh:**
    - Dung lượng trung bình một bài báo **TRƯỚC** khi xóa ảnh (bytes/MB).
    - Dung lượng trung bình một bài báo **SAU** khi xóa ảnh (bytes/MB).
    - Tỷ lệ phần trăm dung lượng tiết kiệm được nhờ thuật toán lọc ảnh.
-3. **Thống kê Trích dẫn (Citation Statistics):**
+3. **Thống kê trích dẫn (Citation Statistics):**
    - Số lượng trích dẫn trung bình trên mỗi bài báo.
    - Tỷ lệ trích dẫn lấy thành công qua Semantic Scholar API.
    - Tỷ lệ các trích dẫn có chứa arXiv ID.
 
-### 6.2. Phân tích Hiệu năng (Performance Benchmarking)
+### 6.2. Phân tích hiệu năng (Performance Benchmarking)
 - **Môi trường đo đạc tiêu chuẩn:** Google Colab phiên bản CPU (CPU-only mode).
 - **Chỉ số thời gian chạy (Runtime):**
   - Thời gian trung bình để xử lý 1 bài báo (giây/bài).
@@ -224,7 +224,7 @@ Phần báo cáo M1 tạo thành **Chương 1** của Jupyter Book chung của n
 
 ---
 
-## 7. TIÊU CHÍ ĐÁNH GIÁ (GRADING RUBRIC)
+## 7. Tiêu chí đánh giá (grading rubric)
 - **Jupyter Book Report:** Đầy đủ các thống kê, hình ảnh & bảng số liệu sinh tự động khi compile.
 - **Source Code:** Mã nguồn sạch, cấu trúc module rõ ràng, có docstring, tái lập được qua `requirements.txt`.
 - **Discovery & Crawling:** Đảm bảo thu thập đúng và đủ **toàn bộ các version** của dải bài được giao.

@@ -1,8 +1,8 @@
-# Đồ án Nhập môn Khoa học Dữ liệu — Nhóm 13 (FIT - HCMUS)
+# Đồ án nhập môn khoa học dữ liệu — Nhóm 13 (FIT - HCMUS)
 
 Pipeline xử lý dữ liệu bài báo khoa học trên arXiv theo 3 giai đoạn: thu thập mã nguồn LaTeX và trích dẫn (Milestone 1), phân tích cây phân cấp và khử trùng lặp (Milestone 2), và mô hình học máy truyền thống ghép nối trích dẫn kết hợp xuất bản bộ dữ liệu Hugging Face (Milestone 3).
 
-- **Trường/Khoa:** Khoa Công nghệ Thông tin — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
+- **Trường/khoa:** Khoa Công nghệ Thông tin — Trường ĐH Khoa học Tự nhiên, ĐHQG-HCM
 - **Báo cáo Jupyter Book (M1 & M2):** https://thong7d.github.io/arxiv-ids-project/
 - **Kho mã nguồn chung:** https://github.com/thong7d/arxiv-ids-project
 
@@ -43,15 +43,15 @@ configs/members.csv (15.000 arXiv IDs, không chồng lấn)
   - Khử trùng lặp Cấp 1 (BibTeX): bóc tách 3 tầng (`.bib`, `\bibitem`, và `1.496` mục References viết tay); giảm từ `864.558` xuống `563.404` mục BibTeX chuẩn (`-34.83%`), đồng bộ `24.558` lệnh `\cite{}`.
   - Hiệu năng Colab CPU: tổng thời gian thực thi `72.3 phút` (`~0.289 giây/bài`), Peak RAM tối đa `1.94 GB`.
 
-## 4. Báo cáo Milestone 3 — Pipeline ML Ghép nối Trích dẫn
+## 4. Báo cáo Milestone 3 — Pipeline ML ghép nối trích dẫn
 
 Toàn bộ kết quả và phân tích Milestone 3 được huấn luyện **100% offline trên Google Colab CPU** (`scikit-learn`, `scipy`, `rapidfuzz`, `random_state = 42`), **không sử dụng LLM hay mô hình pretrained**.
 
-### 4.1. Tiền xử lý & Không gian ứng viên (`src/ids_arxiv/matching/cleaning.py`, `data_loader.py`)
+### 4.1. Tiền xử lý & không gian ứng viên (`src/ids_arxiv/matching/cleaning.py`, `data_loader.py`)
 - **Không gian ứng viên:** Với mỗi bài báo có $m$ mục BibTeX chuẩn hóa từ M2 và $n$ trích dẫn có arXiv ID từ Semantic Scholar ở M1, hệ thống tạo không gian đầy đủ $m \times n$ cặp `(citation_key, ref_arxiv_id)` để xếp hạng Top-5 (`cand_1`..`cand_5`, điền `null` khi $n < 5$).
 - **Làm sạch chuỗi:** Gỡ lệnh và dấu LaTeX (`\"o`, `\textbf{...}`, `{}`), chuẩn hóa Unicode NFKD, chuyển chữ thường, loại bỏ stop-words học thuật, tách họ tác giả (hỗ trợ cả `"Last, First"` và `"First Last"`), chuẩn hóa DOI (bỏ tiền tố URL) và arXiv ID (bỏ hậu tố `vN`, giữ nguyên mã cũ như `hep-th/9901001`).
 
-### 4.2. Xây dựng Ground Truth & Định dạng Nhãn (`src/ids_arxiv/matching/labeling.py`)
+### 4.2. Xây dựng Ground Truth & định dạng nhãn (`src/ids_arxiv/matching/labeling.py`)
 Nhãn trung gian lưu tại `entry_labels.parquet` với các cột: `arxiv_id`, `owner_student_id`, `citation_key`, `groundtruth_arxiv_id` (nullable), `label_source` (`manual`/`auto`), `match_rule`, `partition` (`train`/`valid`/`test`).
 
 1. **Gán nhãn thủ công (Manual Labeling):**
@@ -69,7 +69,7 @@ Nhãn trung gian lưu tại `entry_labels.parquet` với các cột: `arxiv_id`,
    - Loại bỏ bài có cặp cạnh tranh mơ hồ (chỉ 2 bài bị loại trên toàn bộ pool) để bảo đảm mỗi bài được chọn có đủ 100% $m$ entries gán nhãn nhất quán.
    - **Tổng kết cả nhóm:** **1.500 bài auto** (**500 bài/thành viên** = 10% trên 4.995 bài còn lại mỗi người), gồm **26.069 cặp khớp dương tính** (`doi_exact`: 9.481, `title_exact`: 10.549, `arxiv_id_exact`: 5.849, `title95_author_year`: 190) và 51.672 mục `null`.
 
-### 4.3. Chiến lược Chia tập Chống Rò rỉ (Publication-level Split, `random_state = 42`)
+### 4.3. Chiến lược chia tập chống rò rỉ (Publication-level Split, `random_state = 42`)
 Toàn bộ 1.515 bài báo của 3 thành viên được gộp pool chung và chia ở **cấp độ bài báo** (0% chồng lấn `arxiv_id` giữa các tập; `TfidfVectorizer` và `StandardScaler` chỉ `fit` duy nhất trên tập Train):
 
 | Partition | Số bài báo | Cơ cấu đóng góp (3 thành viên) | Tổng BibTeX entries | Tổng số cặp $m \times n$ |
@@ -79,7 +79,7 @@ Toàn bộ 1.515 bài báo của 3 thành viên được gộp pool chung và ch
 | **`test`** | **6** | 3 manual + 3 auto (mỗi người 1 manual + 1 auto) | 274 | **7.401** |
 | **Tổng** | **1.515** | **505 bài / thành viên** | **78.402** | **2.164.139** |
 
-### 4.4. Trích xuất Đặc trưng — 31 Features thuộc 5 Nhóm (`src/ids_arxiv/matching/features.py`)
+### 4.4. Trích xuất đặc trưng — 31 Features thuộc 5 nhóm (`src/ids_arxiv/matching/features.py`)
 
 | Nhóm đặc trưng | Số lượng | Danh sách đặc trưng | Biện giải khoa học (Justification) |
 |:---|---:|:---|:---|
@@ -89,7 +89,7 @@ Toàn bộ 1.515 bài báo của 3 thành viên được gộp pool chung và ch
 | **4. Identifier** | 3 | `doi_exact`, `arxiv_id_exact`, `has_identifier_flag` | Định danh duy nhất có độ chính xác gần như tuyệt đối khi tác giả ghi DOI hoặc arXiv ID trong `.bib`, giải quyết các trường hợp tiêu đề bị rút gọn hoặc dính ký hiệu toán học. |
 | **5. Document Hierarchy (M2)** | 8 | `hier_frequency`, `hier_first_depth`, `hier_min_norm_pos`, `hier_in_intro`, `hier_in_related`, `hier_in_method`, `hier_in_exp`, `hier_missing_flag` | Khai thác trực tiếp `parse_status.json["citation_contexts"]` từ M2; phản ánh mức độ trung tâm và vị trí ngữ cảnh trích dẫn trong bài báo (giúp phân biệt bài nền tảng thường có trên arXiv với tài liệu tham khảo phụ). |
 
-### 4.5. Kết quả Huấn luyện & Đánh giá MRR@5 (`src/ids_arxiv/matching/models.py`, `evaluation.py`)
+### 4.5. Kết quả huấn luyện & đánh giá MRR@5 (`src/ids_arxiv/matching/models.py`, `evaluation.py`)
 
 | Mô hình | Official Test MRR@5 *(trên $\|Q\|=123$ cặp match)* | All-Entry Valid MRR@5 *(gồm `null`=0)* | All-Entry Test MRR@5 *(gồm `null`=0)* | Test Recall@1 *(all-entry)* | Test Recall@5 *(all-entry)* |
 |:---|---:|---:|---:|---:|---:|
@@ -116,9 +116,9 @@ Toàn bộ 1.515 bài báo của 3 thành viên được gộp pool chung và ch
 | `all_features` | 31 | **0.4007** | **0.4489** | **0.4489** | **0.4489** |
 
 - **Phân tích Ablation:** Chỉ dùng `title_only` bỏ lỡ một số ca có công thức toán / biến thể tiêu đề (Valid = `0.3803`, Test Recall@1 = `0.4453`). Khi bổ sung nhóm **Identifier (`doi_exact`, `arxiv_id_exact`)**, Valid MRR@5 tăng **+0.0204** lên `0.4007` và Test chạm trần tuyệt đối `123/123` ở Top-1.
-- **Phân tích Lỗi (`error_analysis.csv` — 50 dòng phân tích trên tập Test):** `100%` (`50/50`) các ca có `reciprocal_rank = 0` thuộc nhóm `no_arxiv_groundtruth` (sách giáo khoa, báo cáo kỹ thuật, bài hội nghị không tồn tại trong `references.json` arXiv-only như `openai2023gpt4`, `claude`, `Hall` — *Lie groups...*).
+- **Phân tích lỗi (`error_analysis.csv` — 50 dòng phân tích trên tập Test):** `100%` (`50/50`) các ca có `reciprocal_rank = 0` thuộc nhóm `no_arxiv_groundtruth` (sách giáo khoa, báo cáo kỹ thuật, bài hội nghị không tồn tại trong `references.json` arXiv-only như `openai2023gpt4`, `claude`, `Hall` — *Lie groups...*).
 
-## 5. Cấu trúc 6 Bảng Hugging Face Dataset (Sharded Parquet ZSTD)
+## 5. Cấu trúc 6 bảng Hugging Face Dataset (Sharded Parquet ZSTD)
 
 Mỗi thành viên tự xuất và lưu trữ dataset cá nhân trên Hugging Face gồm đúng **6 bảng chuẩn** theo [docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md](docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md) (không có bảng `sources`):
 
@@ -131,7 +131,7 @@ Mỗi thành viên tự xuất và lưu trữ dataset cá nhân trên Hugging Fa
 | `bibtex` | `arxiv_id + citation_key` | Các mục BibTeX đã hợp nhất trường & khử trùng lặp (M2) |
 | `predictions` | `arxiv_id + citation_key` | Kết quả xếp hạng Top-5 (`cand_1`..`cand_5`) và `partition` (`train`/`valid`/`test`) cho 505 bài tham gia M3 thuộc dải cá nhân |
 
-## 6. Cài đặt môi trường & Sử dụng CLI (`ids-arxiv`)
+## 6. Cài đặt môi trường & sử dụng CLI (`ids-arxiv`)
 
 Yêu cầu: Python `>= 3.11` và Git.
 
@@ -180,7 +180,7 @@ python -m ids_arxiv validate --stage hf --path exports/23120364 --student-id 231
 python -m ids_arxiv export --student-id 23120364 --raw-dir data/raw --processed-dir data/processed --predictions data/m3/models/predictions_23120364.parquet --output exports
 ```
 
-## 7. Chạy trên Google Colab CPU, Kiểm thử & Biên dịch Báo cáo
+## 7. Chạy trên Google Colab CPU, kiểm thử & biên dịch báo cáo
 
 - **Milestone 1:** [notebooks/IDS13_M1_Colab.ipynb](notebooks/IDS13_M1_Colab.ipynb) ([docs/M1_ONE_OWNER_WORKFLOW.md](docs/M1_ONE_OWNER_WORKFLOW.md)).
 - **Milestone 2:** [scripts/colab_m2.py](scripts/colab_m2.py) ([docs/M2_TO_M3_HANDOFF.md](docs/M2_TO_M3_HANDOFF.md)).
@@ -196,7 +196,7 @@ pip install -r requirements-book.txt
 jupyter-book build book --all --warningiserror --keep-going
 ```
 
-## 8. Cấu trúc thư mục & Tài liệu dự án
+## 8. Cấu trúc thư mục & tài liệu dự án
 
 - [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) — Tổng quan yêu cầu đồ án và các hạng mục nộp bài.
 - [docs/MILESTONE_1_CRAWLING.md](docs/MILESTONE_1_CRAWLING.md) — Đặc tả kỹ thuật Milestone 1.

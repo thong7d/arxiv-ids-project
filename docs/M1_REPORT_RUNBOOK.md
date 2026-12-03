@@ -4,7 +4,7 @@ Chương 1 là MyST notebook Markdown: bảng và biểu đồ được sinh b�
 build**, không chèn ảnh chụp Monitor. Collector chỉ đọc dữ liệu, không sửa raw,
 không bắt đầu/dừng crawler và không chạy M2/M3. Chương 2 được giữ nguyên.
 
-## 1. Thu thập snapshot tổng hợp
+## 1. Thu thập Snapshot tổng hợp
 
 Dùng source mới trong repository (bundle crawler đang chạy có thể chưa chứa module
 báo cáo mới). Đừng thay source của worker đang chạy chỉ để lấy báo cáo.
@@ -56,7 +56,7 @@ Mở `book/_build/html/ch1_crawling.html` và kiểm bảng/biểu đồ. Không
 sách chỉ hiện cảnh báo bản chuẩn bị, không dùng demo để giả lập số liệu thật.
 Lỗi snapshot khiến build lỗi; không bỏ qua lỗi thực thi notebook.
 
-## 3. Diễn giải đúng phạm vi
+## 3. Diễn giải đúng Phạm vi
 
 - Success = `full_success` sau audit, mẫu số toàn bộ ID được giao.
 - Ngoại lệ source/S2 và pending không phải tải thành công.

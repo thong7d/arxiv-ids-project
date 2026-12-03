@@ -63,7 +63,7 @@ Output ổn định: `m1-team-v4/<owner>/main/full/<owner>/`.
 Checkpoint, bằng chứng và benchmark là đầu ra cần giữ, không phải thư mục tạm.
 Staging/test/source giải nén nằm trên SSD local, không tạo corpus pilot riêng trên Drive.
 
-## Resume audit và giới hạn kết luận
+## Resume Audit và giới hạn kết luận
 
 Audit đóng băng corpus trước khi xét. Khi runtime bị thu hồi, lần chạy tiếp theo
 đọc chunk/checksum, manifest, phiên bản validator và hash commit marker để tái dùng

@@ -1,4 +1,4 @@
-# Kết thúc M1 có ngoại lệ và audit
+# Kết thúc M1 có ngoại lệ và Audit
 
 Notebook chỉ khởi chạy/giám sát; logic nằm trong script Python. Workflow tự nối
 crawl hữu hạn → audit → chốt ngoại lệ cho duy nhất MSSV được chọn, không chạy M2/M3.
@@ -25,7 +25,7 @@ không trỏ nhầm thư mục rồi coi 5.000 record thiếu là ngoại lệ.
 references_unavailable, `academic_exception_approval_pending=true`; cần trình
 bằng chứng cho giảng viên. Không sửa raw/crawl_status.json hay tăng success giả.
 
-## Chạy cho từng thành viên trên Colab CPU
+## Chạy cho từng Thành viên trên Colab CPU
 
 Chạy Setup để mount đúng Drive/nạp source mới; không chạy crawler thứ hai.
 Từ Python script hoặc subprocess với PYTHONPATH trỏ tới `<CODE_ROOT>/src`:

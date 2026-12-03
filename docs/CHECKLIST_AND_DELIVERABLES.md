@@ -1,9 +1,9 @@
-# MASTER CHECKLIST VÀ HƯỚNG DẪN THỰC THI ĐỒ ÁN
-**(ACTIONABLE ROADMAP & SUBMISSION CHECKLIST)**
+# Master Checklist và hướng dẫn thực THI đồ án
+**(Actionable roadmap & Submission Checklist)**
 
 ---
 
-## 1. PHÂN CÔNG TRÁCH NHIỆM: CÁ NHÂN VS NHÓM
+## 1. Phân công trách nhiệm: cá nhân VS nhóm
 
 | Hạng mục | Trách nhiệm | Chi tiết thực hiện |
 |:---|:---|:---|
@@ -15,7 +15,7 @@
 
 ---
 
-## 2. CHECKLIST CHI TIẾT TỪNG MILESTONE
+## 2. Checklist CHI tiết từng Milestone
 
 ### Milestone 1: Data Crawling
 - [ ] Kiểm tra chính xác dải arXiv ID được phân công trên Sheet đăng ký.
@@ -76,7 +76,7 @@
   - [ ] `bibtex` (`data/bibtex/*.parquet`)
   - [ ] `predictions` (`data/predictions/*.parquet`)
 - [ ] Soạn thảo file `README.md` với YAML Dataset Card cho Hugging Face repo.
-- [ ] **Mỗi cá nhân upload dataset cá nhân lên Hugging Face và dán link public vào Moodle.**
+- [ ] **Mỗi cá nhân upload Dataset cá nhân lên Hugging Face và dán link public vào Moodle.**
 - [ ] Thiết kế poster 1 trang trên PowerPoint:
   - [ ] Kích thước chuẩn: **Portrait A2 (42.0 cm $\times$ 59.4 cm)**.
   - [ ] Đặt tên file: `<ID nhóm>.pptx`.
@@ -85,7 +85,7 @@
 
 ---
 
-## 3. KIẾN TRÚC MÃ NGUỒN ĐỀ XUẤT TRONG REPO CHUNG
+## 3. Kiến trúc mã nguồn đề xuất TRONG REPO CHUNG
 
 Nhằm thuận tiện cho việc lập trình cặp (pair programming) và chia module trong nhóm, cấu trúc thư mục code nên được bố trí như sau:
 
