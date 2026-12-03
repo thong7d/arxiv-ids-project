@@ -297,3 +297,208 @@ def m2_elements_and_depth_figure(snapshot: Dict[str, Any]):
 
     fig.tight_layout()
     return fig
+
+
+def interactive_m2_dedup_html(snapshot: Dict[str, Any], hide_student_id: bool = True) -> str:
+    """Self-contained interactive HTML/JS widget comparing Two-Level Deduplication in M2."""
+    import html
+
+    records = []
+    tot = {
+        "label": "Toàn nhóm (15.000 bài)",
+        "raw_el": 0,
+        "ded_el": 0,
+        "mv_raw": 0,
+        "mv_ded": 0,
+        "raw_bib": 0,
+        "ded_bib": 0,
+        "pruned": 0,
+        "rewritten": 0,
+        "t1": 0,
+        "t2": 0,
+        "t3": 0,
+    }
+    for owner in OWNERS:
+        o = (snapshot.get("owners") or {}).get(owner, {})
+        tiers = o.get("bib_tier_counts") or {}
+        row = {
+            "label": member_label(owner, hide_student_id),
+            "raw_el": int(o.get("raw_element_count") or 0),
+            "ded_el": int(o.get("dedup_element_count") or 0),
+            "mv_raw": int(o.get("multi_version_raw_element_count") or 0),
+            "mv_ded": int(o.get("multi_version_dedup_element_count") or 0),
+            "raw_bib": int(o.get("raw_bib_count") or 0),
+            "ded_bib": int(o.get("dedup_bib_count") or 0),
+            "pruned": int(o.get("uncited_bib_pruned_count") or 0),
+            "rewritten": int(o.get("rewritten_cite_count") or 0),
+            "t1": int(tiers.get("tier1_bib_raw") or 0),
+            "t2": int(tiers.get("tier2_bibitem") or 0),
+            "t3": int(tiers.get("tier3_manual") or 0),
+        }
+        records.append(row)
+        for k in ("raw_el", "ded_el", "mv_raw", "mv_ded", "raw_bib", "ded_bib", "pruned", "rewritten", "t1", "t2", "t3"):
+            tot[k] += row[k]
+    records.append(tot)
+    data_json = json.dumps(records, ensure_ascii=False)
+    gen_at = html.escape(str(snapshot.get("generated_at", "")))
+    return f"""
+<div id="ids13-m2-dedup-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Hiệu quả Khử trùng lặp 2 Cấp độ (M2)</strong>
+      <div style="font-size:12px;color:#57606a;">Chọn cấp độ để so sánh Trước vs Sau Dedup và di chuột xem chi tiết · Snapshot: <code>{gen_at}</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m2-dedup-mode">Cấp độ:</label>
+      <select id="ids13-m2-dedup-mode" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="all">Cấp 2: Full-text toàn tập</option>
+        <option value="multi">Cấp 2: Bài đa phiên bản (v≥2)</option>
+        <option value="bib">Cấp 1: BibTeX &amp; Đồng bộ \\cite</option>
+      </select>
+    </div>
+  </div>
+  <div id="ids13-m2-dedup-bars"></div>
+  <div id="ids13-m2-dedup-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào các thanh để xem số lượng cắt giảm, mục .bib thừa đã lọc và số lệnh \\cite đổi key.
+  </div>
+</div>
+<script>
+(function() {{
+  const data = {data_json};
+  const sel = document.getElementById("ids13-m2-dedup-mode");
+  const box = document.getElementById("ids13-m2-dedup-bars");
+  const tip = document.getElementById("ids13-m2-dedup-tip");
+  function pairFor(r, mode) {{
+    if (mode === "multi") return [r.mv_raw, r.mv_ded, "phần tử (v≥2)"];
+    if (mode === "bib") return [r.raw_bib, r.ded_bib, "mục BibTeX"];
+    return [r.raw_el, r.ded_el, "phần tử"];
+  }}
+  function render() {{
+    const mode = sel.value;
+    box.innerHTML = "";
+    const maxV = Math.max(1, ...data.map(r => pairFor(r, mode)[0]));
+    data.forEach(r => {{
+      const [before, after, unit] = pairFor(r, mode);
+      const red = before > 0 ? (((before - after) / before) * 100).toFixed(2) : "0.00";
+      const row = document.createElement("div");
+      row.style.marginBottom = "12px";
+      const hdr = document.createElement("div");
+      hdr.style.cssText = "display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;";
+      hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>" + before.toLocaleString() + " → <strong style='color:#0d9488;'>" + after.toLocaleString() + " " + unit + " (-" + red + "%)</strong></span>";
+      row.appendChild(hdr);
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;";
+      [[before, "#94a3b8", "Trước Dedup"], [after, "#0d9488", "Sau Dedup"]].forEach(([v, col, stage]) => {{
+        const track = document.createElement("div");
+        track.style.cssText = "background:#f1f5f9;border-radius:4px;height:13px;overflow:hidden;cursor:pointer;";
+        const bar = document.createElement("div");
+        bar.style.cssText = "width:" + Math.max(1.5, (v / maxV) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+        track.appendChild(bar);
+        track.addEventListener("mouseenter", () => {{
+          bar.style.opacity = "0.82";
+          tip.innerHTML = "<strong>" + r.label + "</strong> (" + stage + "): <strong>" + v.toLocaleString() + " " + unit + "</strong> · Đã khử <strong>" + (before - after).toLocaleString() + "</strong> (" + red + "%) · Tỉa .bib thừa: <strong>" + r.pruned.toLocaleString() + "</strong> · Đổi key \\cite: <strong>" + r.rewritten.toLocaleString() + "</strong> · Tầng BibTeX (.bib / \\bibitem / viết tay): " + r.t1.toLocaleString() + " / " + r.t2.toLocaleString() + " / <strong>" + r.t3.toLocaleString() + "</strong>";
+        }});
+        track.addEventListener("mouseleave", () => {{ bar.style.opacity = "1"; }});
+        wrap.appendChild(track);
+      }});
+      row.appendChild(wrap);
+      box.appendChild(row);
+    }});
+  }}
+  sel.addEventListener("change", render);
+  render();
+}})();
+</script>
+"""
+
+
+def interactive_m2_elements_depth_html(snapshot: Dict[str, Any], hide_student_id: bool = True) -> str:
+    """Self-contained interactive HTML/JS widget for M2 Element Kinds & Tree Depth distribution."""
+    import html
+
+    by_member: Dict[str, Dict[str, Any]] = {}
+    all_kinds: Dict[str, int] = {}
+    all_depths: Dict[str, int] = {}
+    for owner in OWNERS:
+        o = (snapshot.get("owners") or {}).get(owner, {})
+        lbl = member_label(owner, hide_student_id)
+        kc = {str(k): int(v) for k, v in (o.get("counts_by_kind") or {}).items()}
+        dh = {str(k): int(v) for k, v in (o.get("depth_histogram") or {}).items()}
+        by_member[lbl] = {"kinds": kc, "depths": dh}
+        for k, v in kc.items():
+            all_kinds[k] = all_kinds.get(k, 0) + v
+        for d, v in dh.items():
+            all_depths[d] = all_depths.get(d, 0) + v
+    payload = {"ALL": {"kinds": all_kinds, "depths": all_depths}, **by_member}
+    data_json = json.dumps(payload, ensure_ascii=False)
+    gen_at = html.escape(str(snapshot.get("generated_at", "")))
+    options_html = "".join(f'<option value="{html.escape(k)}">{html.escape(k)}</option>' for k in by_member)
+    return f"""
+<div id="ids13-m2-ed-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Phân bố Phần tử &amp; Độ sâu Cây phân cấp (M2)</strong>
+      <div style="font-size:12px;color:#57606a;">Lọc theo thành viên, chuyển thang tuyến tính/logarit và di chuột xem tỉ lệ · Snapshot: <code>{gen_at}</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m2-ed-owner">Phạm vi:</label>
+      <select id="ids13-m2-ed-owner" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="ALL">Toàn nhóm (15.000 bài)</option>
+        {options_html}
+      </select>
+      <label for="ids13-m2-ed-scale">Thang:</label>
+      <select id="ids13-m2-ed-scale" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="log">Logarit (dễ so sánh)</option>
+        <option value="linear">Tuyến tính</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#0f2942;">Loại phần tử (Deduplicated Elements)</div><div id="ids13-m2-ed-kinds"></div></div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#0f2942;">Độ sâu tối đa của cây (Max Tree Depth)</div><div id="ids13-m2-ed-depths"></div></div>
+  </div>
+  <div id="ids13-m2-ed-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào từng thanh để xem số lượng và tỉ lệ phần trăm chi tiết.
+  </div>
+</div>
+<script>
+(function() {{
+  const payload = {data_json};
+  const selOwner = document.getElementById("ids13-m2-ed-owner");
+  const selScale = document.getElementById("ids13-m2-ed-scale");
+  const kBox = document.getElementById("ids13-m2-ed-kinds");
+  const dBox = document.getElementById("ids13-m2-ed-depths");
+  const tip = document.getElementById("ids13-m2-ed-tip");
+  function drawBars(target, entries, color, useLog, unitLabel) {{
+    target.innerHTML = "";
+    const total = entries.reduce((acc, e) => acc + e[1], 0) || 1;
+    const maxV = Math.max(1, ...entries.map(e => e[1]));
+    const maxLog = Math.log10(maxV + 1) || 1;
+    entries.forEach(([name, val]) => {{
+      const pct = ((val / total) * 100).toFixed(2);
+      const wPct = useLog ? ((Math.log10(val + 1) / maxLog) * 100) : ((val / maxV) * 100);
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;cursor:pointer;";
+      row.innerHTML = "<span style='width:95px;text-align:right;color:#334155;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>" + name + "</span>" +
+        "<div style='flex:1;background:#f1f5f9;border-radius:3px;height:14px;overflow:hidden;'><div style='width:" + Math.max(1.5, wPct) + "%;height:100%;background:" + color + ";'></div></div>" +
+        "<span style='width:78px;text-align:right;color:#475569;font-variant-numeric:tabular-nums;'>" + val.toLocaleString() + "</span>";
+      row.addEventListener("mouseenter", () => {{
+        tip.innerHTML = "<strong>" + selOwner.options[selOwner.selectedIndex].text + "</strong> · <code>" + name + "</code>: <strong>" + val.toLocaleString() + " " + unitLabel + "</strong> (" + pct + "% tổng cộng)";
+      }});
+      target.appendChild(row);
+    }});
+  }}
+  function render() {{
+    const cur = payload[selOwner.value] || payload.ALL;
+    const useLog = selScale.value === "log";
+    const kinds = Object.entries(cur.kinds || {{}}).sort((a, b) => b[1] - a[1]);
+    const depths = Object.entries(cur.depths || {{}}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([d, v]) => ["Depth " + d, v]);
+    drawBars(kBox, kinds, "#2563eb", useLog, "phần tử");
+    drawBars(dBox, depths, "#0d9488", false, "bài báo");
+  }}
+  selOwner.addEventListener("change", render);
+  selScale.addEventListener("change", render);
+  render();
+}})();
+</script>
+"""

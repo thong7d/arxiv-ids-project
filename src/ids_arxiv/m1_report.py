@@ -442,3 +442,124 @@ def interactive_checkpoint_timeline_html():
 }})();
 </script>
 """
+
+
+def interactive_m1_size_benchmark_html(snapshot, hide_student_id=True):
+    """Self-contained interactive widget for M1 archive-filtering efficiency and Colab CPU benchmark."""
+    import html
+
+    records = []
+    for owner in OWNERS:
+        item = (snapshot.get("owners") or {}).get(owner, {})
+        stats = item.get("corpus_statistics") or {}
+        bench = item.get("benchmark") or {}
+        before_b = stats.get("mean_before_uncompressed_bytes")
+        after_b = stats.get("mean_after_tex_bib_bytes")
+        total_b = stats.get("observed_tex_bib_bytes")
+        worker_s = bench.get("measured_worker_seconds")
+        peak_rss = bench.get("peak_single_worker_rss_bytes")
+        avg_rss = bench.get("average_process_tree_rss_bytes")
+        records.append({
+            "label": member_label(owner, hide_student_id),
+            "paired_papers": stats.get("paired_size_papers") or 0,
+            "before_kb": round(before_b / 1024, 1) if isinstance(before_b, (int, float)) else 0.0,
+            "after_kb": round(after_b / 1024, 1) if isinstance(after_b, (int, float)) else 0.0,
+            "total_gb": round(total_b / (1024 ** 3), 2) if isinstance(total_b, (int, float)) else 0.0,
+            "mean_refs": round(stats.get("mean_all_references") or 0.0, 1),
+            "mean_arxiv": round(stats.get("mean_arxiv_references") or 0.0, 1),
+            "worker_hours": round(worker_s / 3600, 2) if isinstance(worker_s, (int, float)) else 0.0,
+            "peak_mb": round(peak_rss / (1024 ** 2), 1) if isinstance(peak_rss, (int, float)) else 0.0,
+            "avg_mb": round(avg_rss / (1024 ** 2), 1) if isinstance(avg_rss, (int, float)) else 0.0,
+            "sessions_ok": bench.get("completed_sessions") or 0,
+            "sessions_tot": bench.get("session_count") or 0,
+            "coverage_log": bench.get("coverage_count") or 0,
+            "mean_attempt_s": round(bench.get("mean_attempt_seconds") or 0.0, 2),
+        })
+    data_json = json.dumps(records, ensure_ascii=False)
+    gen_at = html.escape(str(snapshot.get("generated_at", "")))
+    return f"""
+<div id="ids13-m1-perf-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Lọc ảnh &amp; Hiệu năng Colab CPU (M1)</strong>
+      <div style="font-size:12px;color:#57606a;">Chuyển góc nhìn và di chuột vào từng thanh để xem chi tiết · Snapshot: <code>{gen_at}</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m1-perf-mode">Chế độ:</label>
+      <select id="ids13-m1-perf-mode" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="filter">Hiệu quả lọc ảnh (KB/bài)</option>
+        <option value="worker">Thời gian worker (giờ, gồm retry/429)</option>
+        <option value="ram">Bộ nhớ Peak RSS (MB)</option>
+      </select>
+    </div>
+  </div>
+  <div id="ids13-m1-perf-bars"></div>
+  <div id="ids13-m1-perf-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào biểu đồ để xem thông số chi tiết từng dải.
+  </div>
+</div>
+<script>
+(function() {{
+  const data = {data_json};
+  const modeSel = document.getElementById("ids13-m1-perf-mode");
+  const container = document.getElementById("ids13-m1-perf-bars");
+  const tip = document.getElementById("ids13-m1-perf-tip");
+  function render() {{
+    const mode = modeSel.value;
+    container.innerHTML = "";
+    const maxVal = Math.max(1, ...data.map(r => mode === "filter" ? r.before_kb : (mode === "worker" ? r.worker_hours : r.peak_mb)));
+    data.forEach(r => {{
+      const row = document.createElement("div");
+      row.style.marginBottom = "12px";
+      const hdr = document.createElement("div");
+      hdr.style.cssText = "display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;";
+      if (mode === "filter") {{
+        const red = r.before_kb > 0 ? ((1 - r.after_kb / r.before_kb) * 100).toFixed(2) : "0.00";
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>" + r.before_kb.toLocaleString() + " KB → <strong style='color:#0d9488;'>" + r.after_kb.toLocaleString() + " KB (-" + red + "%)</strong></span>";
+      }} else if (mode === "worker") {{
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'><strong>" + r.worker_hours + " giờ</strong> (" + r.sessions_ok + "/" + r.sessions_tot + " phiên · " + r.mean_attempt_s + "s/lượt)</span>";
+      }} else {{
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>Peak: <strong>" + r.peak_mb + " MB</strong> · TB: " + r.avg_mb + " MB</span>";
+      }}
+      row.appendChild(hdr);
+      if (mode === "filter") {{
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;";
+        [[r.before_kb, "#94a3b8", "Trước lọc (giải nén)"], [r.after_kb, "#0d9488", "Sau lọc (.tex/.bib)"]].forEach(([v, col, lbl]) => {{
+          const track = document.createElement("div");
+          track.style.cssText = "background:#f1f5f9;border-radius:4px;height:14px;overflow:hidden;cursor:pointer;";
+          const bar = document.createElement("div");
+          bar.style.cssText = "width:" + Math.max(1.5, (v / maxVal) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+          track.appendChild(bar);
+          track.addEventListener("mouseenter", () => {{
+            bar.style.opacity = "0.82";
+            const red = r.before_kb > 0 ? ((1 - r.after_kb / r.before_kb) * 100).toFixed(2) : "0.00";
+            tip.innerHTML = "<strong>" + r.label + "</strong> (" + lbl + "): <strong>" + v.toLocaleString() + " KB/bài</strong> · Giảm <strong>-" + red + "%</strong> · Cohort: " + r.paired_papers.toLocaleString() + " bài · Tổng TeX/Bib: <strong>" + r.total_gb + " GB</strong> · Refs TB: " + r.mean_refs + " (arXiv: " + r.mean_arxiv + ")";
+          }});
+          track.addEventListener("mouseleave", () => {{ bar.style.opacity = "1"; }});
+          wrap.appendChild(track);
+        }});
+        row.appendChild(wrap);
+      }} else {{
+        const v = mode === "worker" ? r.worker_hours : r.peak_mb;
+        const col = mode === "worker" ? "#1d4ed8" : "#0f2942";
+        const track = document.createElement("div");
+        track.style.cssText = "background:#f1f5f9;border-radius:4px;height:22px;overflow:hidden;cursor:pointer;";
+        const bar = document.createElement("div");
+        bar.style.cssText = "width:" + Math.max(2, (v / maxVal) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+        track.appendChild(bar);
+        track.addEventListener("mouseenter", () => {{
+          bar.style.opacity = "0.82";
+          tip.innerHTML = "<strong>" + r.label + "</strong> · Thời gian worker: <strong>" + r.worker_hours + "h</strong> (" + r.sessions_ok + "/" + r.sessions_tot + " phiên, " + r.mean_attempt_s + "s/lượt) · ID có log: <strong>" + r.coverage_log.toLocaleString() + "</strong> · RAM TB/Peak: " + r.avg_mb + " / <strong>" + r.peak_mb + " MB</strong>";
+        }});
+        track.addEventListener("mouseleave", () => {{ bar.style.opacity = "1"; }});
+        row.appendChild(track);
+      }}
+      container.appendChild(row);
+    }});
+  }}
+  modeSel.addEventListener("change", render);
+  render();
+}})();
+</script>
+"""

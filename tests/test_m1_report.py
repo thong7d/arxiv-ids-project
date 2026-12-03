@@ -8,6 +8,7 @@ from ids_arxiv.m1_report import (
     coverage_table,
     interactive_checkpoint_timeline_html,
     interactive_coverage_html,
+    interactive_m1_size_benchmark_html,
     load_snapshot,
     make_snapshot,
     marker_statistics,
@@ -144,4 +145,7 @@ def test_public_report_hides_student_id_and_renders_interactive_widgets():
     assert "23120364" not in cov_html
     timeline_html = interactive_checkpoint_timeline_html()
     assert "ids13-timeline-widget" in timeline_html and "m1-team-v4" in timeline_html
+    perf_html = interactive_m1_size_benchmark_html(value, hide_student_id=True)
+    assert "ids13-m1-perf-widget" in perf_html and "Phạm Minh Thông (Dải 1)" in perf_html
+    assert "23120364" not in perf_html
 

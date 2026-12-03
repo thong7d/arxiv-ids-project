@@ -259,6 +259,16 @@ def test_synthetic_fixture_cli_exporter_and_m2_report_end_to_end(tmp_path: Path)
 
     plt.close(fig)
 
+    from ids_arxiv.parser.m2_report import (
+        interactive_m2_dedup_html,
+        interactive_m2_elements_depth_html,
+    )
+
+    dedup_html = interactive_m2_dedup_html(snap, hide_student_id=True)
+    ed_html = interactive_m2_elements_depth_html(snap, hide_student_id=True)
+    assert "ids13-m2-dedup-widget" in dedup_html and "23120358" not in dedup_html
+    assert "ids13-m2-ed-widget" in ed_html and "23120358" not in ed_html
+
 
 def test_multiprocess_isolated_workers_and_stray_dollar_protection(tmp_path: Path):
     raw_root = tmp_path / "raw"
