@@ -476,6 +476,8 @@
     <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">project</span> <span class="o">/</span> <span class="s2">"src"</span><span class="p">))</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ids_arxiv.parser.m2_report</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">interactive_m2_dedup_html</span><span class="p">,</span>
+    <span class="n">interactive_m2_elements_depth_html</span><span class="p">,</span>
     <span class="n">load_m2_snapshot</span><span class="p">,</span>
     <span class="n">m2_benchmark_table</span><span class="p">,</span>
     <span class="n">m2_coverage_table</span><span class="p">,</span>
@@ -527,6 +529,8 @@
     <span class="n">dedup_df</span> <span class="o">=</span> <span class="n">m2_dedup_table</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">Markdown</span><span class="p">(</span><span class="s2">"### Bảng 2.2 — Thống kê trước và sau Khử trùng lặp 2 cấp độ (Full-text &amp; BibTeX)"</span><span class="p">))</span>
     <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">dedup_df</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">dedup_df</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">interactive_m2_dedup_html</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">interactive_m2_elements_depth_html</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
 
     <span class="n">fig</span> <span class="o">=</span> <span class="n">m2_elements_and_depth_figure</span><span class="p">(</span><span class="n">m2_snap</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">fig</span><span class="p">)</span>
@@ -633,7 +637,143 @@
       <td>7112</td>
     </tr>
   </tbody>
-</table></div><img alt="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" src="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" />
+</table></div><div class="output text_html">
+<div id="ids13-m2-dedup-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Hiệu quả Khử trùng lặp 2 Cấp độ (M2)</strong>
+      <div style="font-size:12px;color:#57606a;">Chọn cấp độ để so sánh Trước vs Sau Dedup và di chuột xem chi tiết · Snapshot: <code>2026-12-01T16:16:06.136604+00:00</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m2-dedup-mode">Cấp độ:</label>
+      <select id="ids13-m2-dedup-mode" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="all">Cấp 2: Full-text toàn tập</option>
+        <option value="multi">Cấp 2: Bài đa phiên bản (v≥2)</option>
+        <option value="bib">Cấp 1: BibTeX &amp; Đồng bộ \cite</option>
+      </select>
+    </div>
+  </div>
+  <div id="ids13-m2-dedup-bars"></div>
+  <div id="ids13-m2-dedup-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào các thanh để xem số lượng cắt giảm, mục .bib thừa đã lọc và số lệnh \cite đổi key.
+  </div>
+</div>
+<script>
+(function() {
+  const data = [{"label": "Phạm Minh Thông (Dải 1)", "raw_el": 3415217, "ded_el": 2282119, "mv_raw": 2311495, "mv_ded": 1178397, "raw_bib": 285328, "ded_bib": 187242, "pruned": 1858214, "rewritten": 8745, "t1": 2088050, "t2": 55153, "t3": 339}, {"label": "Nguyễn Tiến Thành (Dải 2)", "raw_el": 3419298, "ded_el": 2348248, "mv_raw": 2329552, "mv_ded": 1258502, "raw_bib": 290181, "ded_bib": 186893, "pruned": 1521243, "rewritten": 8701, "t1": 1746467, "t2": 64504, "t3": 453}, {"label": "Nguyễn Trịnh Quang (Dải 3)", "raw_el": 3227007, "ded_el": 2280750, "mv_raw": 2104137, "mv_ded": 1157880, "raw_bib": 289049, "ded_bib": 189269, "pruned": 1781965, "rewritten": 7112, "t1": 2014380, "t2": 55930, "t3": 704}, {"label": "Toàn nhóm (15.000 bài)", "raw_el": 10061522, "ded_el": 6911117, "mv_raw": 6745184, "mv_ded": 3594779, "raw_bib": 864558, "ded_bib": 563404, "pruned": 5161422, "rewritten": 24558, "t1": 5848897, "t2": 175587, "t3": 1496}];
+  const sel = document.getElementById("ids13-m2-dedup-mode");
+  const box = document.getElementById("ids13-m2-dedup-bars");
+  const tip = document.getElementById("ids13-m2-dedup-tip");
+  function pairFor(r, mode) {
+    if (mode === "multi") return [r.mv_raw, r.mv_ded, "phần tử (v≥2)"];
+    if (mode === "bib") return [r.raw_bib, r.ded_bib, "mục BibTeX"];
+    return [r.raw_el, r.ded_el, "phần tử"];
+  }
+  function render() {
+    const mode = sel.value;
+    box.innerHTML = "";
+    const maxV = Math.max(1, ...data.map(r => pairFor(r, mode)[0]));
+    data.forEach(r => {
+      const [before, after, unit] = pairFor(r, mode);
+      const red = before > 0 ? (((before - after) / before) * 100).toFixed(2) : "0.00";
+      const row = document.createElement("div");
+      row.style.marginBottom = "12px";
+      const hdr = document.createElement("div");
+      hdr.style.cssText = "display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;";
+      hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>" + before.toLocaleString() + " → <strong style='color:#0d9488;'>" + after.toLocaleString() + " " + unit + " (-" + red + "%)</strong></span>";
+      row.appendChild(hdr);
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;";
+      [[before, "#94a3b8", "Trước Dedup"], [after, "#0d9488", "Sau Dedup"]].forEach(([v, col, stage]) => {
+        const track = document.createElement("div");
+        track.style.cssText = "background:#f1f5f9;border-radius:4px;height:13px;overflow:hidden;cursor:pointer;";
+        const bar = document.createElement("div");
+        bar.style.cssText = "width:" + Math.max(1.5, (v / maxV) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+        track.appendChild(bar);
+        track.addEventListener("mouseenter", () => {
+          bar.style.opacity = "0.82";
+          tip.innerHTML = "<strong>" + r.label + "</strong> (" + stage + "): <strong>" + v.toLocaleString() + " " + unit + "</strong> · Đã khử <strong>" + (before - after).toLocaleString() + "</strong> (" + red + "%) · Tỉa .bib thừa: <strong>" + r.pruned.toLocaleString() + "</strong> · Đổi key \cite: <strong>" + r.rewritten.toLocaleString() + "</strong> · Tầng BibTeX (.bib / \bibitem / viết tay): " + r.t1.toLocaleString() + " / " + r.t2.toLocaleString() + " / <strong>" + r.t3.toLocaleString() + "</strong>";
+        });
+        track.addEventListener("mouseleave", () => { bar.style.opacity = "1"; });
+        wrap.appendChild(track);
+      });
+      row.appendChild(wrap);
+      box.appendChild(row);
+    });
+  }
+  sel.addEventListener("change", render);
+  render();
+})();
+</script>
+</div><div class="output text_html">
+<div id="ids13-m2-ed-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Phân bố Phần tử &amp; Độ sâu Cây phân cấp (M2)</strong>
+      <div style="font-size:12px;color:#57606a;">Lọc theo thành viên, chuyển thang tuyến tính/logarit và di chuột xem tỉ lệ · Snapshot: <code>2026-12-01T16:16:06.136604+00:00</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m2-ed-owner">Phạm vi:</label>
+      <select id="ids13-m2-ed-owner" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="ALL">Toàn nhóm (15.000 bài)</option>
+        <option value="Phạm Minh Thông (Dải 1)">Phạm Minh Thông (Dải 1)</option><option value="Nguyễn Tiến Thành (Dải 2)">Nguyễn Tiến Thành (Dải 2)</option><option value="Nguyễn Trịnh Quang (Dải 3)">Nguyễn Trịnh Quang (Dải 3)</option>
+      </select>
+      <label for="ids13-m2-ed-scale">Thang:</label>
+      <select id="ids13-m2-ed-scale" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="log">Logarit (dễ so sánh)</option>
+        <option value="linear">Tuyến tính</option>
+      </select>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#0f2942;">Loại phần tử (Deduplicated Elements)</div><div id="ids13-m2-ed-kinds"></div></div>
+    <div><div style="font-size:13px;font-weight:600;margin-bottom:6px;color:#0f2942;">Độ sâu tối đa của cây (Max Tree Depth)</div><div id="ids13-m2-ed-depths"></div></div>
+  </div>
+  <div id="ids13-m2-ed-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào từng thanh để xem số lượng và tỉ lệ phần trăm chi tiết.
+  </div>
+</div>
+<script>
+(function() {
+  const payload = {"ALL": {"kinds": {"document": 15465, "section": 125077, "sentence": 5388156, "subsection": 138828, "formula": 633188, "figure": 167941, "list": 60220, "item": 192081, "subsubsection": 39042, "paragraph": 150465, "chapter": 654}, "depths": {"3": 2161, "4": 3534, "6": 2359, "5": 3382, "2": 895, "9": 103, "7": 850, "8": 404, "10": 43, "11": 7, "1": 28, "12": 3, "13": 2}}, "Phạm Minh Thông (Dải 1)": {"kinds": {"document": 5164, "section": 42455, "sentence": 1783356, "subsection": 47380, "formula": 199345, "figure": 56730, "list": 20373, "item": 65122, "subsubsection": 13190, "paragraph": 48675, "chapter": 329}, "depths": {"3": 724, "4": 1151, "6": 762, "5": 1171, "2": 314, "9": 40, "7": 276, "8": 138, "10": 14, "11": 3, "1": 9}}, "Nguyễn Tiến Thành (Dải 2)": {"kinds": {"document": 5163, "section": 41654, "sentence": 1824210, "figure": 56110, "subsection": 45843, "list": 20314, "item": 64872, "formula": 223878, "paragraph": 53458, "subsubsection": 12617, "chapter": 129}, "depths": {"5": 1078, "3": 737, "4": 1188, "10": 13, "6": 805, "2": 291, "8": 144, "7": 290, "9": 30, "1": 5, "11": 3, "12": 2, "13": 1}}, "Nguyễn Trịnh Quang (Dải 3)": {"kinds": {"document": 5138, "sentence": 1780590, "section": 40968, "figure": 55101, "list": 19533, "item": 62087, "subsection": 45605, "subsubsection": 13235, "formula": 209965, "paragraph": 48332, "chapter": 196}, "depths": {"4": 1195, "3": 700, "5": 1133, "8": 122, "6": 792, "7": 284, "2": 290, "9": 33, "10": 16, "1": 14, "11": 1, "12": 1, "13": 1}}};
+  const selOwner = document.getElementById("ids13-m2-ed-owner");
+  const selScale = document.getElementById("ids13-m2-ed-scale");
+  const kBox = document.getElementById("ids13-m2-ed-kinds");
+  const dBox = document.getElementById("ids13-m2-ed-depths");
+  const tip = document.getElementById("ids13-m2-ed-tip");
+  function drawBars(target, entries, color, useLog, unitLabel) {
+    target.innerHTML = "";
+    const total = entries.reduce((acc, e) => acc + e[1], 0) || 1;
+    const maxV = Math.max(1, ...entries.map(e => e[1]));
+    const maxLog = Math.log10(maxV + 1) || 1;
+    entries.forEach(([name, val]) => {
+      const pct = ((val / total) * 100).toFixed(2);
+      const wPct = useLog ? ((Math.log10(val + 1) / maxLog) * 100) : ((val / maxV) * 100);
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:12px;cursor:pointer;";
+      row.innerHTML = "<span style='width:95px;text-align:right;color:#334155;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'>" + name + "</span>" +
+        "<div style='flex:1;background:#f1f5f9;border-radius:3px;height:14px;overflow:hidden;'><div style='width:" + Math.max(1.5, wPct) + "%;height:100%;background:" + color + ";'></div></div>" +
+        "<span style='width:78px;text-align:right;color:#475569;font-variant-numeric:tabular-nums;'>" + val.toLocaleString() + "</span>";
+      row.addEventListener("mouseenter", () => {
+        tip.innerHTML = "<strong>" + selOwner.options[selOwner.selectedIndex].text + "</strong> · <code>" + name + "</code>: <strong>" + val.toLocaleString() + " " + unitLabel + "</strong> (" + pct + "% tổng cộng)";
+      });
+      target.appendChild(row);
+    });
+  }
+  function render() {
+    const cur = payload[selOwner.value] || payload.ALL;
+    const useLog = selScale.value === "log";
+    const kinds = Object.entries(cur.kinds || {}).sort((a, b) => b[1] - a[1]);
+    const depths = Object.entries(cur.depths || {}).sort((a, b) => Number(a[0]) - Number(b[0])).map(([d, v]) => ["Depth " + d, v]);
+    drawBars(kBox, kinds, "#2563eb", useLog, "phần tử");
+    drawBars(dBox, depths, "#0d9488", false, "bài báo");
+  }
+  selOwner.addEventListener("change", render);
+  selScale.addEventListener("change", render);
+  render();
+})();
+</script>
+</div><img alt="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" src="_images/b944142c1bb29d6f42c09754ef850c08384ca521b380961f8971baccebd9771f.png" />
 </div>
 </div>
 </section>

@@ -465,6 +465,7 @@ mẫu số. Nguồn: <a class="reference external" href="https://hcmus-cs-ta.git
     <span class="n">coverage_figure</span><span class="p">,</span>
     <span class="n">interactive_coverage_html</span><span class="p">,</span>
     <span class="n">interactive_checkpoint_timeline_html</span><span class="p">,</span>
+    <span class="n">interactive_m1_size_benchmark_html</span><span class="p">,</span>
     <span class="n">member_label</span><span class="p">,</span>
 <span class="p">)</span>
 
@@ -774,6 +775,7 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
                      <span class="s2">"Refs TB (arXiv)"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">mean_arx</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">mean_arx</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="k">else</span> <span class="kc">None</span><span class="p">})</span>
     <span class="n">sizes</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Thành viên"</span><span class="p">)</span>
     <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">object</span><span class="p">)</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">sizes</span><span class="o">.</span><span class="n">notna</span><span class="p">(),</span> <span class="s2">"N/A"</span><span class="p">)</span><span class="o">.</span><span class="n">to_html</span><span class="p">(</span><span class="n">border</span><span class="o">=</span><span class="mi">0</span><span class="p">)))</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">HTML</span><span class="p">(</span><span class="n">interactive_m1_size_benchmark_html</span><span class="p">(</span><span class="n">snapshot</span><span class="p">,</span> <span class="n">hide_student_id</span><span class="o">=</span><span class="kc">True</span><span class="p">)))</span>
 </pre></div>
 </div>
 </div>
@@ -834,7 +836,92 @@ các snapshot S2 thành công, gồm cả trường hợp rỗng hợp lệ; m�
       <td>18.4</td>
     </tr>
   </tbody>
-</table></div></div>
+</table></div><div class="output text_html">
+<div id="ids13-m1-perf-widget" style="font-family:system-ui,-apple-system,sans-serif;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin:14px 0;background:#ffffff;">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+    <div>
+      <strong style="font-size:15px;">Biểu đồ tương tác Lọc ảnh &amp; Hiệu năng Colab CPU (M1)</strong>
+      <div style="font-size:12px;color:#57606a;">Chuyển góc nhìn và di chuột vào từng thanh để xem chi tiết · Snapshot: <code>2026-12-03T06:40:35.000000+00:00</code></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;font-size:13px;">
+      <label for="ids13-m1-perf-mode">Chế độ:</label>
+      <select id="ids13-m1-perf-mode" style="padding:4px 8px;border:1px solid #d0d7de;border-radius:4px;">
+        <option value="filter">Hiệu quả lọc ảnh (KB/bài)</option>
+        <option value="worker">Thời gian worker (giờ, gồm retry/429)</option>
+        <option value="ram">Bộ nhớ Peak RSS (MB)</option>
+      </select>
+    </div>
+  </div>
+  <div id="ids13-m1-perf-bars"></div>
+  <div id="ids13-m1-perf-tip" style="margin-top:10px;padding:8px 12px;border-radius:6px;background:#f6f8fa;border:1px solid #d0d7de;font-size:13px;min-height:22px;color:#24292f;">
+    Di chuột vào biểu đồ để xem thông số chi tiết từng dải.
+  </div>
+</div>
+<script>
+(function() {
+  const data = [{"label": "Phạm Minh Thông (Dải 1)", "paired_papers": 4544, "before_kb": 7140.1, "after_kb": 404.4, "total_gb": 1.77, "mean_refs": 40.4, "mean_arxiv": 18.5, "worker_hours": 29.74, "peak_mb": 703.5, "avg_mb": 560.9, "sessions_ok": 82, "sessions_tot": 86, "coverage_log": 4972, "mean_attempt_s": 0.77}, {"label": "Nguyễn Tiến Thành (Dải 2)", "paired_papers": 4544, "before_kb": 6972.9, "after_kb": 368.4, "total_gb": 1.6, "mean_refs": 40.1, "mean_arxiv": 18.8, "worker_hours": 11.99, "peak_mb": 691.2, "avg_mb": 571.4, "sessions_ok": 72, "sessions_tot": 73, "coverage_log": 4925, "mean_attempt_s": 0.78}, {"label": "Nguyễn Trịnh Quang (Dải 3)", "paired_papers": 4533, "before_kb": 7277.5, "after_kb": 402.0, "total_gb": 1.83, "mean_refs": 40.8, "mean_arxiv": 18.4, "worker_hours": 15.79, "peak_mb": 705.3, "avg_mb": 556.6, "sessions_ok": 95, "sessions_tot": 100, "coverage_log": 4993, "mean_attempt_s": 1.7}];
+  const modeSel = document.getElementById("ids13-m1-perf-mode");
+  const container = document.getElementById("ids13-m1-perf-bars");
+  const tip = document.getElementById("ids13-m1-perf-tip");
+  function render() {
+    const mode = modeSel.value;
+    container.innerHTML = "";
+    const maxVal = Math.max(1, ...data.map(r => mode === "filter" ? r.before_kb : (mode === "worker" ? r.worker_hours : r.peak_mb)));
+    data.forEach(r => {
+      const row = document.createElement("div");
+      row.style.marginBottom = "12px";
+      const hdr = document.createElement("div");
+      hdr.style.cssText = "display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;";
+      if (mode === "filter") {
+        const red = r.before_kb > 0 ? ((1 - r.after_kb / r.before_kb) * 100).toFixed(2) : "0.00";
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>" + r.before_kb.toLocaleString() + " KB → <strong style='color:#0d9488;'>" + r.after_kb.toLocaleString() + " KB (-" + red + "%)</strong></span>";
+      } else if (mode === "worker") {
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'><strong>" + r.worker_hours + " giờ</strong> (" + r.sessions_ok + "/" + r.sessions_tot + " phiên · " + r.mean_attempt_s + "s/lượt)</span>";
+      } else {
+        hdr.innerHTML = "<strong>" + r.label + "</strong><span style='color:#57606a;'>Peak: <strong>" + r.peak_mb + " MB</strong> · TB: " + r.avg_mb + " MB</span>";
+      }
+      row.appendChild(hdr);
+      if (mode === "filter") {
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "display:flex;flex-direction:column;gap:4px;";
+        [[r.before_kb, "#94a3b8", "Trước lọc (giải nén)"], [r.after_kb, "#0d9488", "Sau lọc (.tex/.bib)"]].forEach(([v, col, lbl]) => {
+          const track = document.createElement("div");
+          track.style.cssText = "background:#f1f5f9;border-radius:4px;height:14px;overflow:hidden;cursor:pointer;";
+          const bar = document.createElement("div");
+          bar.style.cssText = "width:" + Math.max(1.5, (v / maxVal) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+          track.appendChild(bar);
+          track.addEventListener("mouseenter", () => {
+            bar.style.opacity = "0.82";
+            const red = r.before_kb > 0 ? ((1 - r.after_kb / r.before_kb) * 100).toFixed(2) : "0.00";
+            tip.innerHTML = "<strong>" + r.label + "</strong> (" + lbl + "): <strong>" + v.toLocaleString() + " KB/bài</strong> · Giảm <strong>-" + red + "%</strong> · Cohort: " + r.paired_papers.toLocaleString() + " bài · Tổng TeX/Bib: <strong>" + r.total_gb + " GB</strong> · Refs TB: " + r.mean_refs + " (arXiv: " + r.mean_arxiv + ")";
+          });
+          track.addEventListener("mouseleave", () => { bar.style.opacity = "1"; });
+          wrap.appendChild(track);
+        });
+        row.appendChild(wrap);
+      } else {
+        const v = mode === "worker" ? r.worker_hours : r.peak_mb;
+        const col = mode === "worker" ? "#1d4ed8" : "#0f2942";
+        const track = document.createElement("div");
+        track.style.cssText = "background:#f1f5f9;border-radius:4px;height:22px;overflow:hidden;cursor:pointer;";
+        const bar = document.createElement("div");
+        bar.style.cssText = "width:" + Math.max(2, (v / maxVal) * 100) + "%;height:100%;background:" + col + ";transition:opacity .15s;";
+        track.appendChild(bar);
+        track.addEventListener("mouseenter", () => {
+          bar.style.opacity = "0.82";
+          tip.innerHTML = "<strong>" + r.label + "</strong> · Thời gian worker: <strong>" + r.worker_hours + "h</strong> (" + r.sessions_ok + "/" + r.sessions_tot + " phiên, " + r.mean_attempt_s + "s/lượt) · ID có log: <strong>" + r.coverage_log.toLocaleString() + "</strong> · RAM TB/Peak: " + r.avg_mb + " / <strong>" + r.peak_mb + " MB</strong>";
+        });
+        track.addEventListener("mouseleave", () => { bar.style.opacity = "1"; });
+        row.appendChild(track);
+      }
+      container.appendChild(row);
+    });
+  }
+  modeSel.addEventListener("change", render);
+  render();
+})();
+</script>
+</div></div>
 </div>
 <p>Đây là số đo đã ghi bởi crawler, không phải một lần kiểm định byte mới. Tổng byte
 TeX/Bib không được gọi là tổng storage output; dung lượng JSON, log, checkpoint và

@@ -47,6 +47,8 @@ if project is not None:
     sys.path.insert(0, str(project / "src"))
 
 from ids_arxiv.parser.m2_report import (
+    interactive_m2_dedup_html,
+    interactive_m2_elements_depth_html,
     load_m2_snapshot,
     m2_benchmark_table,
     m2_coverage_table,
@@ -88,6 +90,8 @@ if m2_snap is not None:
     dedup_df = m2_dedup_table(m2_snap, hide_student_id=True)
     display(Markdown("### Bảng 2.2 — Thống kê trước và sau Khử trùng lặp 2 cấp độ (Full-text & BibTeX)"))
     display(HTML(dedup_df.astype(object).where(dedup_df.notna(), "N/A").to_html(index=False, border=0)))
+    display(HTML(interactive_m2_dedup_html(m2_snap, hide_student_id=True)))
+    display(HTML(interactive_m2_elements_depth_html(m2_snap, hide_student_id=True)))
 
     fig = m2_elements_and_depth_figure(m2_snap)
     display(fig)

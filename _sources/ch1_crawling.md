@@ -39,6 +39,7 @@ from ids_arxiv.m1_report import (
     coverage_figure,
     interactive_coverage_html,
     interactive_checkpoint_timeline_html,
+    interactive_m1_size_benchmark_html,
     member_label,
 )
 
@@ -159,6 +160,7 @@ if snapshot is not None:
                      "Refs TB (arXiv)": round(mean_arx, 1) if isinstance(mean_arx, (int, float)) else None})
     sizes = pd.DataFrame(rows).set_index("Thành viên")
     display(HTML(sizes.astype(object).where(sizes.notna(), "N/A").to_html(border=0)))
+    display(HTML(interactive_m1_size_benchmark_html(snapshot, hide_student_id=True)))
 ```
 
 Đây là số đo đã ghi bởi crawler, không phải một lần kiểm định byte mới. Tổng byte
