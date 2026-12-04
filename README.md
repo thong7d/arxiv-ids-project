@@ -10,11 +10,11 @@ Pipeline xử lý dữ liệu bài báo khoa học trên arXiv theo 3 giai đo�
 
 Tổng phạm vi thu thập của nhóm là **15.000 bài báo arXiv** trong giai đoạn tháng 08–09/2025 (5.000 ID không chồng lấn cho mỗi thành viên, khai báo tại [configs/members.csv](configs/members.csv)):
 
-| Thành viên | MSSV | Dải arXiv ID phân công | Phụ trách chính |
-|:---|:---:|:---|:---|
-| Phạm Minh Thông | `23120364` | `2508.17872` – `2509.01046` (5.000 ID) | Kiến trúc hệ thống, Milestone 1 (Crawling & Audit), CI/CD |
-| Nguyễn Tiến Thành | `23120358` | `2509.01047` – `2509.06046` (5.000 ID) | Milestone 2 (Hierarchical LaTeX Parsing & Deduplication) |
-| Nguyễn Trịnh Quang | `23120345` | `2509.06047` – `2509.11046` (5.000 ID) | Milestone 3 (ML Reference Matching & Hugging Face Export) |
+| Thành viên | MSSV | Dải arXiv ID phân công | Phụ trách chính | Hugging Face Dataset cá nhân |
+|:---|:---:|:---|:---|:---|
+| Phạm Minh Thông | `23120364` | `2508.17872` – `2509.01046` (5.000 ID) | Kiến trúc hệ thống, Milestone 1 (Crawling & Audit), CI/CD | [thong7d/ids-arxiv-23120364](https://huggingface.co/datasets/thong7d/ids-arxiv-23120364) |
+| Nguyễn Tiến Thành | `23120358` | `2509.01047` – `2509.06046` (5.000 ID) | Milestone 2 (Hierarchical LaTeX Parsing & Deduplication) | [ntthanh0307/ids-arxiv-23120358](https://huggingface.co/datasets/ntthanh0307/ids-arxiv-23120358) |
+| Nguyễn Trịnh Quang | `23120345` | `2509.06047` – `2509.11046` (5.000 ID) | Milestone 3 (ML Reference Matching & Hugging Face Export) | [quanghs1020/ids-arxiv-23120345](https://huggingface.co/datasets/quanghs1020/ids-arxiv-23120345) |
 
 ## 2. Kiến trúc tổng quan
 
@@ -122,14 +122,18 @@ Toàn bộ 1.515 bài báo của 3 thành viên được gộp pool chung và ch
 
 Mỗi thành viên tự xuất và lưu trữ dataset cá nhân trên Hugging Face gồm đúng **6 bảng chuẩn** theo [docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md](docs/MILESTONE_3_MATCHING_AND_SUBMISSION.md) (không có bảng `sources`):
 
-| Bảng (`config_name`) | Khóa chính / Liên kết | Mô tả |
-|:---|:---|:---|
-| `papers` | `arxiv_id` | Siêu dữ liệu bài báo (M1) thuộc đúng dải 5.000 ID cá nhân |
-| `references` | `arxiv_id + ref_arxiv_id` | Trích dẫn có arXiv ID từ Semantic Scholar API (M1) |
-| `elements` | `element_id`, `arxiv_id` | Các nút văn bản/toán/hình đã chuẩn hóa & khử trùng lặp xuyên phiên bản (M2) |
-| `hierarchy` | `arxiv_id + version + element_id + parent_id` | Quan hệ cây phân cấp theo từng phiên bản (M2) |
-| `bibtex` | `arxiv_id + citation_key` | Các mục BibTeX đã hợp nhất trường & khử trùng lặp (M2) |
-| `predictions` | `arxiv_id + citation_key` | Kết quả xếp hạng Top-5 (`cand_1`..`cand_5`) và `partition` (`train`/`valid`/`test`) cho 505 bài tham gia M3 thuộc dải cá nhân |
+- **Phạm Minh Thông (`23120364`):** https://huggingface.co/datasets/thong7d/ids-arxiv-23120364
+- **Nguyễn Tiến Thành (`23120358`):** https://huggingface.co/datasets/ntthanh0307/ids-arxiv-23120358
+- **Nguyễn Trịnh Quang (`23120345`):** https://huggingface.co/datasets/quanghs1020/ids-arxiv-23120345
+
+| Bảng (`config_name`) | Tổng số dòng (3 thành viên) | Khóa chính / Liên kết | Mô tả |
+|:---|---:|:---|:---|
+| `papers` | `15.000` | `arxiv_id` | Siêu dữ liệu bài báo (M1) thuộc đúng dải 5.000 ID cá nhân |
+| `references` | `278.309` | `arxiv_id + ref_arxiv_id` | Trích dẫn có arXiv ID từ Semantic Scholar API (M1) |
+| `elements` | `6.911.117` | `element_id`, `arxiv_id` | Các nút văn bản/toán/hình đã chuẩn hóa & khử trùng lặp xuyên phiên bản (M2) |
+| `hierarchy` | `10.039.781` | `arxiv_id + version + element_id + parent_id` | Quan hệ cây phân cấp theo từng phiên bản (M2) |
+| `bibtex` | `563.404` | `arxiv_id + citation_key` | Các mục BibTeX đã hợp nhất trường & khử trùng lặp (M2) |
+| `predictions` | `78.402` | `arxiv_id + citation_key` | Kết quả xếp hạng Top-5 (`cand_1`..`cand_5`) và `partition` (`train`/`valid`/`test`) cho 505 bài tham gia M3 thuộc dải cá nhân |
 
 ## 6. Cài đặt môi trường & sử dụng CLI (`ids-arxiv`)
 
